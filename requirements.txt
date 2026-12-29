@@ -59,3 +59,4 @@ uvicorn==0.58.0
 web3==7.16.0
 websockets==15.0.1
 yarl==1.25.1
+imageio-ffmpeg==0.8.2  # only for e2e/record.py, the demo video
