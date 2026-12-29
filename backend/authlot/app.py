@@ -17,6 +17,8 @@ from pydantic import BaseModel, Field
 
 from .alerts import CITIES
 from .chain import Halted
+from .network import Network
+from .network import Refused as NodeRefused
 from .config import ROOT, Settings
 from .service import Refused, Service
 
@@ -176,6 +178,26 @@ def create_app(settings: Settings | None = None, clock=time.time) -> FastAPI:
     def tamper(body: Empty):
         service.tamper()
         return {}
+
+    network = Network(service.settings)
+
+    @app.get("/api/network")
+    def nodes():
+        return network.status()
+
+    @app.post("/api/network/{node}/stop")
+    def stop_node(node: str, body: Empty):
+        network.stop(node)
+        return {}
+
+    @app.post("/api/network/{node}/start")
+    def start_node(node: str, body: Empty):
+        network.start(node)
+        return {}
+
+    @app.exception_handler(NodeRefused)
+    def node_refused(request, error):
+        return JSONResponse({"detail": str(error)}, 409)
 
     @app.post("/api/demo/reset")
     def reset(body: Empty):
