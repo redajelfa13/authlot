@@ -81,6 +81,7 @@ class Service:
         self.block_times = {}
 
     def start(self):
+        self._wait_for_blocks(60)  # nodes started a moment ago don't answer yet
         meta = dict(self.db.execute("SELECT key, value FROM meta").fetchall())
         if "contract" not in meta or not self.chain.attach(meta["contract"], int(meta["block"])):
             self.reset()
