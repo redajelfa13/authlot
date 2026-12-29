@@ -6,7 +6,7 @@ import './seal-screen.css'
 
 const FIELDS: Record<string, string> = {
   expiry: 'la date de péremption', quantity: 'la quantité', product_ref: 'la référence du produit',
-  docs_hash: 'les documents du lot', boxes: 'la liste des boîtes',
+  docs_hash: 'les documents du lot', boxes: 'la liste des boîtes', product_name: 'le nom du produit', maker: 'le fabricant',
 }
 
 /** The seal of what the register recorded beside the seal of what the database now says. */

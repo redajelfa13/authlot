@@ -3,6 +3,7 @@
 import re
 import sqlite3
 
+import pytest
 from conftest import scan
 
 
@@ -78,3 +79,13 @@ def test_reset_restores_the_story_with_the_same_codes(api, genuine):
     assert api.get("/api/alerts").json() == []
     assert api.get("/api/lots/L-042/integrity").json()["ok"]
     assert scan(api, genuine["serial"], genuine["code"]).json()["status"] == "authentique"
+
+
+@pytest.mark.parametrize("change, field", [("product_name = 'Solvéane Solaire SPF 90'", "product_name"),
+                                           ("maker = 'fabricant2'", "maker")])
+def test_editing_the_name_or_the_maker_is_detected_too(api, change, field):
+    with sqlite3.connect(api.settings.db_path) as db:
+        db.execute(f"UPDATE lots SET {change} WHERE lot = 'L-042'")
+    body = api.get("/api/lots/L-042/integrity").json()
+    assert not body["ok"] and body["db_hash"] != body["chain_hash"]
+    assert [d["field"] for d in body["differences"]] == [field]

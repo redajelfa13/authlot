@@ -348,13 +348,20 @@ class Service:
         on_chain = self._chain_lot(lot)
         if not row or not on_chain:
             return None
-        _, quantity, expiry, _, ref, root, docs = on_chain
+        owner, quantity, expiry, _, ref, root, docs = on_chain
         boxes = [(r["serial"], bytes.fromhex(r["commitment"][2:]))
                  for r in self.db.execute("SELECT serial, commitment FROM boxes WHERE lot = ? ORDER BY rowid", (lot,))]
         db_root = codes.tree(lot, boxes).root
         db_root = bytes.fromhex(db_root[2:]) if isinstance(db_root, str) else db_root
         db_expiry = codes.expiry_timestamp(row["expiry"])
+        maker = self._names()[owner][0]
+        # the register holds a hash of the lot sheet, which carries the product name
+        sheet = bytes.fromhex(self._docs_hash(lot, row["product_name"])[2:])
+        # an edited maker has no address on the register, so its name stands in for it
+        db_owner = row["maker"] if row["maker"] != maker else maker
         fields = [
+            ("maker", db_owner, maker),
+            ("product_name", row["product_name"], row["product_name"] if sheet == docs else "un autre nom"),
             ("product_ref", row["product_ref"], ref.rstrip(b"\0").decode()),
             ("quantity", row["quantity"], quantity),
             ("expiry", row["expiry"], codes.expiry_day(expiry)),
@@ -366,7 +373,8 @@ class Service:
             "ok": not differences,
             "differences": differences,
             "db_hash": codes.lot_hash(b32(lot), b32(row["product_ref"]), row["quantity"], db_expiry, db_root,
-                                      bytes.fromhex(row["docs_hash"][2:])),
+                                      sheet if row["docs_hash"] == hex32(docs) else bytes.fromhex(row["docs_hash"][2:]))
+            if row["maker"] == maker else "0x" + keccak(text=f"{lot}:{row['maker']}").hex(),
             "chain_hash": codes.lot_hash(b32(lot), ref, quantity, expiry, root, docs),
         }
 
