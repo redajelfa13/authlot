@@ -17,6 +17,8 @@ interface yet, so the QR codes point to a page that does not exist until milesto
 
 - In the demo, one server holds the keys of all the organisations. In production, each
   organisation keeps its own.
+- There is no login in the demo. A role switcher stands in for accounts, so anyone at the
+  PC can act as any organisation.
 - The blockchain proves what was recorded. It does not prove what is inside a box.
 - The 4 nodes run on one PC. No real company or authority takes part.
 

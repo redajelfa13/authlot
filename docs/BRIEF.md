@@ -32,6 +32,7 @@ You build the working product. The team writes the report and the slides from it
 - No real company or authority takes part. The regulator node is simulated.
 - We have not interviewed pharmacists. Adoption is a hypothesis that the pilot must test.
 - In the demo, one server holds the keys of all the organisations. In production, each organisation keeps its own.
+- There is no login in the demo: a role switcher stands in for accounts, so anyone at the PC can act as any organisation.
 
 ## 2. Protection of the box: QR + scratch code
 
