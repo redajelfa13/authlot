@@ -1,0 +1,9 @@
+[profile.default]
+src = "src"
+test = "test"
+libs = ["lib"]
+solc_version = "0.8.39"
+evm_version = "cancun" # must match cancunTime in chain/qbft-config.json
+optimizer = true
+remappings = ["@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/"]
+fs_permissions = [{ access = "read", path = "./test/fixture.json" }]
