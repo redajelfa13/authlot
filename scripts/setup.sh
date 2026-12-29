@@ -18,3 +18,5 @@ NET=bridge ./scripts/test-contracts.sh >/dev/null # caches the compiler and buil
 
 [ -d .venv ] || python3 -m venv .venv
 .venv/bin/pip install -q -r requirements.txt
+
+(cd frontend && npm ci --silent && npm run build --silent)
