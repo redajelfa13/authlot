@@ -5,12 +5,14 @@ import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
 import {MerkleProof} from "@openzeppelin/contracts/utils/cryptography/MerkleProof.sol";
 
 /// @title AuthLot: shared register of parapharmacy lots, their custody and their boxes
-/// @notice No personal data is stored. Roles are fixed at deployment: nobody holds the admin role.
+/// @notice No personal data is stored. Nobody holds the admin role: new organisations join by a vote of the founders.
 contract AuthLot is AccessControl {
     bytes32 public constant MANUFACTURER_ROLE = keccak256("MANUFACTURER");
     bytes32 public constant DISTRIBUTOR_ROLE = keccak256("DISTRIBUTOR");
     bytes32 public constant PHARMACY_ROLE = keccak256("PHARMACY");
     bytes32 public constant REGULATOR_ROLE = keccak256("REGULATOR");
+    bytes32 public constant FOUNDER_ROLE = keccak256("FOUNDER");
+    uint256 public constant APPROVALS_NEEDED = 3; // of the 4 founders
 
     struct Lot {
         address manufacturer;
@@ -33,6 +35,11 @@ contract AuthLot is AccessControl {
     mapping(bytes32 lotId => mapping(bytes32 serial => uint64)) public activatedAt;
     mapping(uint256 id => Shipment) public shipments;
     uint256 public shipmentCount;
+    mapping(bytes32 lotId => uint32) public pharmacyAccepted;
+    mapping(bytes32 lotId => uint32) public activatedCount;
+    mapping(address org => mapping(bytes32 role => uint256)) public approvals;
+    mapping(address org => mapping(bytes32 role => mapping(address founder => bool))) private voted;
+    mapping(address org => bool) private isMember;
 
     error LotExists();
     error UnknownLot();
@@ -45,6 +52,13 @@ contract AuthLot is AccessControl {
     error Expired();
     error AlreadyActivated();
     error BadProof();
+    error AlreadyVoted();
+    error AlreadyMember();
+    error BadRole();
+    error NoPharmacyStock();
+
+    event MemberApproved(address indexed org, bytes32 indexed role, address by, uint256 approvals);
+    event MemberJoined(address indexed org, bytes32 indexed role);
 
     event LotRegistered(
         bytes32 indexed lotId,
@@ -61,10 +75,32 @@ contract AuthLot is AccessControl {
     event LotRecalled(bytes32 indexed lotId, address by, string reason);
 
     constructor(address manufacturer, address distributor, address pharmacy, address regulator) {
-        _grantRole(MANUFACTURER_ROLE, manufacturer);
-        _grantRole(DISTRIBUTOR_ROLE, distributor);
-        _grantRole(PHARMACY_ROLE, pharmacy);
-        _grantRole(REGULATOR_ROLE, regulator);
+        _found(manufacturer, MANUFACTURER_ROLE);
+        _found(distributor, DISTRIBUTOR_ROLE);
+        _found(pharmacy, PHARMACY_ROLE);
+        _found(regulator, REGULATOR_ROLE);
+    }
+
+    /// @notice One founder's approval of a new organisation. The third one admits it.
+    function approveMember(address org, bytes32 role) external onlyRole(FOUNDER_ROLE) {
+        if (role != MANUFACTURER_ROLE && role != DISTRIBUTOR_ROLE && role != PHARMACY_ROLE) revert BadRole();
+        if (org == address(0) || isMember[org]) revert AlreadyMember();
+        if (voted[org][role][msg.sender]) revert AlreadyVoted();
+        voted[org][role][msg.sender] = true;
+        uint256 count = ++approvals[org][role];
+        emit MemberApproved(org, role, msg.sender, count);
+        if (count == APPROVALS_NEEDED) {
+            isMember[org] = true;
+            _grantRole(role, org);
+            emit MemberJoined(org, role);
+        }
+    }
+
+    function _found(address org, bytes32 role) private {
+        if (isMember[org]) revert AlreadyMember(); // 3 of 4 means nothing if founders repeat
+        isMember[org] = true;
+        _grantRole(role, org);
+        _grantRole(FOUNDER_ROLE, org);
     }
 
     function registerLot(
@@ -92,6 +128,8 @@ contract AuthLot is AccessControl {
     // shortcut: a shipment can't be cancelled or refused; add that when returns are in scope.
     function ship(bytes32 lotId, address to, uint32 quantity) external returns (uint256 id) {
         _checkSellable(getLot(lotId));
+        // pharmacies are the end of the chain, so pharmacyAccepted counts each box once
+        if (!hasRole(MANUFACTURER_ROLE, msg.sender) && !hasRole(DISTRIBUTOR_ROLE, msg.sender)) revert NotAllowed();
         if (!hasRole(DISTRIBUTOR_ROLE, to) && !hasRole(PHARMACY_ROLE, to)) revert BadReceiver();
         uint32 held = balanceOf[lotId][msg.sender];
         if (quantity == 0 || quantity > held) revert BadQuantity();
@@ -107,6 +145,7 @@ contract AuthLot is AccessControl {
         if (s.to != msg.sender) revert NotReceiver();
         delete shipments[id];
         balanceOf[s.lotId][msg.sender] += s.quantity;
+        if (hasRole(PHARMACY_ROLE, msg.sender)) pharmacyAccepted[s.lotId] += s.quantity;
         emit Accepted(id, s.lotId, msg.sender, s.quantity);
     }
 
@@ -124,6 +163,8 @@ contract AuthLot is AccessControl {
         bytes32 leaf = keccak256(bytes.concat(keccak256(abi.encode(lotId, serial, commitment))));
         if (!MerkleProof.verifyCalldata(proof, lot.merkleRoot, leaf)) revert BadProof();
         if (activatedAt[lotId][serial] != 0) revert AlreadyActivated();
+        if (activatedCount[lotId] >= pharmacyAccepted[lotId]) revert NoPharmacyStock();
+        activatedCount[lotId]++;
         activatedAt[lotId][serial] = uint64(block.timestamp);
         emit BoxActivated(lotId, serial, uint64(block.timestamp));
     }

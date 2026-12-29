@@ -34,6 +34,29 @@ contract AuthLotTest is Test {
         reg.registerLot(LOT, PRODUCT, 500, EXPIRY, root, DOCS);
     }
 
+    function registerAndStock() internal {
+        register();
+        accept(pharmacy, ship(maker, pharmacy, 100));
+    }
+
+    function approve(address by, address org, bytes32 role) internal {
+        vm.prank(by);
+        reg.approveMember(org, role);
+    }
+
+    function join(address org, bytes32 role) internal {
+        approve(maker, org, role);
+        approve(distributor, org, role);
+        approve(pharmacy, org, role);
+    }
+
+    function expectActivateRevert(uint256 i, bytes4 err) internal {
+        (bytes32 serial, bytes32 preimage, bytes32[] memory proof) = box(i);
+        vm.prank(pharmacy);
+        vm.expectRevert(err);
+        reg.activateBox(LOT, serial, preimage, proof);
+    }
+
     function box(uint256 i) internal view returns (bytes32 serial, bytes32 preimage, bytes32[] memory proof) {
         string memory n = vm.toString(i);
         serial = vm.parseJsonBytes32Array(fixture, ".serials")[i];
@@ -113,6 +136,120 @@ contract AuthLotTest is Test {
         assertFalse(reg.hasRole(role, stranger));
     }
 
+    // membership
+    function test_join_needsThreeFounders() public {
+        address shop = makeAddr("shop2");
+        bytes32 role = reg.PHARMACY_ROLE();
+        vm.expectEmit(address(reg));
+        emit AuthLot.MemberApproved(shop, role, maker, 1);
+        approve(maker, shop, role);
+        approve(regulator, shop, role);
+        assertFalse(reg.hasRole(role, shop));
+        vm.expectEmit(address(reg));
+        emit AuthLot.MemberJoined(shop, role);
+        approve(distributor, shop, role);
+        assertTrue(reg.hasRole(role, shop));
+    }
+
+    function test_join_noDoubleVote() public {
+        address shop = makeAddr("shop2");
+        bytes32 role = reg.PHARMACY_ROLE();
+        approve(maker, shop, role);
+        vm.prank(maker);
+        vm.expectRevert(AuthLot.AlreadyVoted.selector);
+        reg.approveMember(shop, role);
+        approve(distributor, shop, role);
+        assertFalse(reg.hasRole(role, shop));
+    }
+
+    function test_join_onlyFoundersVote() public {
+        address newMaker = makeAddr("maker2");
+        join(newMaker, reg.MANUFACTURER_ROLE());
+        bytes32 role = reg.PHARMACY_ROLE();
+        address[2] memory others = [stranger, newMaker]; // a member admitted later has no vote
+        for (uint256 i; i < others.length; ++i) {
+            vm.prank(others[i]);
+            vm.expectRevert();
+            reg.approveMember(stranger, role);
+        }
+    }
+
+    function test_join_oneRolePerOrganisation() public {
+        bytes32 role = reg.PHARMACY_ROLE();
+        vm.prank(distributor);
+        vm.expectRevert(AuthLot.AlreadyMember.selector);
+        reg.approveMember(maker, role);
+        address org = makeAddr("org");
+        join(org, reg.DISTRIBUTOR_ROLE());
+        vm.prank(regulator);
+        vm.expectRevert(AuthLot.AlreadyMember.selector);
+        reg.approveMember(org, role);
+    }
+
+    function test_join_onlyTradeRoles() public {
+        bytes32[3] memory bad = [reg.REGULATOR_ROLE(), reg.FOUNDER_ROLE(), bytes32(0)];
+        for (uint256 i; i < bad.length; ++i) {
+            vm.prank(maker);
+            vm.expectRevert(AuthLot.BadRole.selector);
+            reg.approveMember(stranger, bad[i]);
+        }
+    }
+
+    function test_join_severalMembersOfEachRoleCanTrade() public {
+        address maker2 = makeAddr("maker2");
+        address distributor2 = makeAddr("distributor2");
+        address pharmacy2 = makeAddr("pharmacy2");
+        join(maker2, reg.MANUFACTURER_ROLE());
+        join(distributor2, reg.DISTRIBUTOR_ROLE());
+        join(pharmacy2, reg.PHARMACY_ROLE());
+        vm.prank(maker2);
+        reg.registerLot(LOT, PRODUCT, 50, EXPIRY, root, DOCS);
+        accept(distributor2, ship(maker2, distributor2, 50));
+        accept(pharmacy2, ship(distributor2, pharmacy2, 20));
+        assertEq(reg.balanceOf(LOT, pharmacy2), 20);
+        (bytes32 serial, bytes32 preimage, bytes32[] memory proof) = box(0);
+        vm.prank(pharmacy2);
+        reg.activateBox(LOT, serial, preimage, proof);
+    }
+
+    function test_foundersMustBeFourDifferentAddresses() public {
+        vm.expectRevert(AuthLot.AlreadyMember.selector);
+        new AuthLot(maker, maker, pharmacy, regulator);
+    }
+
+    // boxes can only be activated within what pharmacies received
+    function test_activate_refusedUntilAPharmacyAccepts() public {
+        register();
+        accept(distributor, ship(maker, distributor, 500));
+        expectActivateRevert(0, AuthLot.NoPharmacyStock.selector);
+        uint256 id = ship(distributor, pharmacy, 100); // in transit, not accepted
+        expectActivateRevert(0, AuthLot.NoPharmacyStock.selector);
+        accept(pharmacy, id);
+        activate(0);
+    }
+
+    function test_activate_neverMoreThanPharmaciesAccepted() public {
+        register();
+        accept(pharmacy, ship(maker, pharmacy, 2));
+        activate(0);
+        activate(1);
+        expectActivateRevert(2, AuthLot.NoPharmacyStock.selector);
+        assertEq(reg.activatedCount(LOT), 2);
+        assertEq(reg.pharmacyAccepted(LOT), 2);
+        accept(pharmacy, ship(maker, pharmacy, 1));
+        activate(2);
+    }
+
+    function test_custody_pharmaciesCannotShip() public {
+        // otherwise two pharmacies could pass the same boxes back and forth and inflate the count
+        address pharmacy2 = makeAddr("pharmacy2");
+        join(pharmacy2, reg.PHARMACY_ROLE());
+        registerAndStock();
+        vm.prank(pharmacy);
+        vm.expectRevert(AuthLot.NotAllowed.selector);
+        reg.ship(LOT, pharmacy2, 100);
+    }
+
     // custody and quantities
     function test_custody_movesStockOnlyOnAcceptance() public {
         register();
@@ -173,7 +310,7 @@ contract AuthLotTest is Test {
 
     // activation
     function test_activate_everyBoxOfTheLibraryTree() public {
-        register();
+        registerAndStock();
         for (uint256 i; i < 5; ++i) {
             (bytes32 serial,,) = box(i);
             assertEq(reg.activatedAt(LOT, serial), 0);
@@ -183,7 +320,7 @@ contract AuthLotTest is Test {
     }
 
     function test_activate_emitsEvent() public {
-        register();
+        registerAndStock();
         (bytes32 serial,,) = box(0);
         vm.expectEmit(address(reg));
         emit AuthLot.BoxActivated(LOT, serial, uint64(block.timestamp));
@@ -191,7 +328,7 @@ contract AuthLotTest is Test {
     }
 
     function test_activate_onlyOnce() public {
-        register();
+        registerAndStock();
         activate(0);
         (bytes32 serial, bytes32 preimage, bytes32[] memory proof) = box(0);
         uint256 first = block.timestamp;
@@ -282,7 +419,7 @@ contract AuthLotTest is Test {
 
     // expiry
     function test_expiry_lastSecondStillValid() public {
-        register();
+        registerAndStock();
         vm.warp(EXPIRY);
         activate(0);
     }
