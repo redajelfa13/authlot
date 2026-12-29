@@ -4,9 +4,12 @@ Run with ./e2e/run.sh. It resets the demo, stops and restarts nodes, and writes 
 Nothing may leave the PC: any request to another host fails the test.
 """
 
+import json
+import os
 import re
 import subprocess
 import time
+import urllib.request
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -15,8 +18,12 @@ from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 SHOTS = ROOT / "docs" / "screens"
+if os.environ.get("BROWSER") == "firefox":
+    SHOTS = ROOT / "data" / "screens-firefox"  # checked, not committed
+    SHOTS.mkdir(parents=True, exist_ok=True)
 APP = "http://127.0.0.1:8000"
 # shortcut: reuse the Chromium already on this PC; `playwright install chromium` elsewhere
+ENGINE = os.environ.get("BROWSER", "chromium")  # the demo may run in Firefox
 LOCAL = Path.home() / ".cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell"
 outside, problems = [], []
 
@@ -28,7 +35,7 @@ def compose(*args):
 @pytest.fixture(scope="module")
 def browser():
     with sync_playwright() as p:
-        b = p.chromium.launch(executable_path=LOCAL if LOCAL.exists() else None)
+        b = p.firefox.launch() if ENGINE == "firefox" else p.chromium.launch(executable_path=LOCAL if LOCAL.exists() else None)
         yield b
         b.close()
     compose("start")
@@ -48,6 +55,7 @@ def open_page(browser, width=1920, height=1080, scale=1, **options):
     page = context.new_page()
     page.set_default_timeout(60_000)
     page.on("pageerror", lambda e: problems.append(str(e)))
+    page.on("requestfailed", lambda r: print(f"\nrequest failed: {r.method} {r.url}: {r.failure}"))
     return page
 
 
@@ -65,6 +73,14 @@ def shot(page, name, **options):
         frame.add_style_tag(content=MASK)
     page.wait_for_timeout(1100)  # the seal closes in 0.9 s
     page.screenshot(path=SHOTS / f"{name}.png", **options)
+
+
+def big_word(locator, pixels):
+    """The status must read at arm's length: a build step once dropped its font silently."""
+    size, weight, width, rtl = locator.evaluate(
+        "e => { const s = getComputedStyle(e); return [parseFloat(s.fontSize), +s.fontWeight, parseFloat(s.fontStretch), s.direction === 'rtl'] }")
+    assert size >= pixels and weight >= 700, f"status word is {size}px at weight {weight}"
+    assert rtl or width < 90, "status word lost its condensed width"
 
 
 def phone(page):
@@ -150,6 +166,8 @@ def test_the_demo_story(browser):
     submit_scratched(phone(page))
     status(phone(page), "authentique")
     expect(phone(page).locator(".foil.closing")).to_be_visible()
+    assert phone(page).locator(".seal-ring").evaluate("e => getComputedStyle(e).boxShadow") == "none"
+    big_word(phone(page).locator("main h1"), 40)
     shot(page, "06-client-authentique")
 
     # step 5: the copy, in Agadir (keyboard alternative to scratching)
@@ -186,6 +204,7 @@ def test_the_demo_story(browser):
     page.get_by_role("button", name="Altérer la base de données").click()
     expect(page.get_by_role("heading", name="Le sceau ne correspond plus au registre")).to_be_visible()
     expect(page.get_by_text("Un seul champ a été modifié : la date de péremption.")).to_be_visible()
+    big_word(page.get_by_role("heading", name="Le sceau ne correspond plus au registre"), 30)
     seals = [page.get_by_role("img", name=n) for n in ("Sceau enregistré", "Sceau de la base de données")]
     assert seals[0].inner_html() != seals[1].inner_html()
     shot(page, "10-sceau-modifie")
@@ -213,6 +232,8 @@ def test_every_customer_state_and_darija(browser):
         page.goto(f"{APP}{url}{'&' if '?' in url else '?'}lang={lang}")
         status(page, state)
         assert page.evaluate("document.documentElement.scrollWidth") <= 360, f"{name} overflows sideways"
+        if state != "loading":
+            big_word(page.locator("main h1"), 40)
         shot(page, name)
 
     boxes = page.request.get(f"{APP}/api/demo/boxes").json()
@@ -236,6 +257,16 @@ def test_every_customer_state_and_darija(browser):
         enter(wrong)
     status(page, "bloque")
     shot(page, "23-etat-trop-d-essais")
+    # a slow check says so while it waits
+    held = []
+    page.route("**/verify", lambda route: held.append(route))
+    customer(f"/b/{unsold['serial']}", "code_connu", "tmp")
+    enter(unsold["code"])
+    expect(page.get_by_role("button", name="Vérification en cours")).to_be_visible()
+    shot(page, "29-etat-verification-en-cours")
+    held[0].continue_()
+    status(page, "non_distribue")
+    page.unroute("**/verify")
     customer("/b/L042-9999", "inconnu", "24-etat-inconnu")
     customer("/b/L009-0001", "perime", "25-etat-perime")
     customer(f"/b/{unsold['serial']}", "code_connu", "tmp")
@@ -270,6 +301,7 @@ def test_every_customer_state_and_darija(browser):
 
 def test_staff_screens_and_small_projector(browser):
     page = open_page(browser, 1280, 720)
+    assert page.request.post(f"{APP}/api/demo/reset", data={}, timeout=90_000).ok
     for name in ("regulateur", "explorateur", "limites", "fabricant"):
         page.goto(f"{APP}/{name}")
         page.wait_for_load_state("networkidle") if name == "limites" else expect(page.locator("table").first).to_be_visible()
@@ -298,6 +330,60 @@ def test_halted_network_is_said_plainly(browser):
     started = time.time()
     assert page.request.post(f"{APP}/api/demo/reset", data={}, timeout=180_000).ok
     print(f"\nreset with two nodes stopped: {time.time() - started:.1f} s")
+
+
+def heights():
+    out = []
+    for port in (8545, 8546, 8547, 8548):
+        body = b'{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}'
+        request = urllib.request.Request(f"http://127.0.0.1:{port}", body, {"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(request, timeout=3) as response:
+                out.append(int(json.load(response)["result"], 16))
+        except OSError:
+            out.append(None)
+    return out
+
+
+def all_four_in_step():
+    """Every node answers, they agree on the height, and it is still growing."""
+    end, first = time.time() + 120, None
+    while time.time() < end:
+        h = heights()
+        if None not in h and max(h) - min(h) <= 1:
+            first = first or min(h)
+            if min(h) >= first + 3:
+                return
+        time.sleep(1)
+    raise AssertionError(f"the 4 nodes did not get back in step: {heights()}")
+
+
+def test_each_node_can_stop_and_a_new_box_is_still_verified(browser):
+    page = open_page(browser, 360, 740, 2)
+    assert page.request.post(f"{APP}/api/demo/reset", data={}, timeout=120_000).ok
+    labels = page.request.post(f"{APP}/api/lots", data={
+        "as": "fabricant", "lot": "L-200", "product_name": "Solvéane Lait après-soleil", "product_ref": "AFTERSUN",
+        "quantity": 4, "expiry": "2028-01-31"}).body()
+    codes = [c.decode().replace(" ", "") for c in
+             re.findall(rb"\(([2-9A-HJKMNP-Z]{4} [2-9A-HJKMNP-Z]{4} [2-9A-HJKMNP-Z]{4})\)", labels)]
+    for sender, to in (("fabricant", "distributeur"), ("distributeur", "pharmacie")):
+        sent = page.request.post(f"{APP}/api/shipments", data={"as": sender, "lot": "L-200", "to": to, "quantity": 4})
+        assert sent.ok, sent.text()
+        waiting = [s for s in page.request.get(f"{APP}/api/shipments").json() if s["lot"] == "L-200" and not s["accepted"]]
+        assert page.request.post(f"{APP}/api/shipments/{waiting[0]['id']}/accept", data={"as": to}).ok
+
+    for number, node in enumerate(("fabricant", "distributeur", "pharmacies", "regulateur"), 1):
+        all_four_in_step()
+        compose("stop", node)
+        try:
+            page.goto(f"{APP}/b/L200-000{number}?lang=fr")
+            page.locator("#code").fill(codes[number - 1])
+            started = time.time()
+            page.locator("button[type=submit]").click()
+            status(page, "authentique")
+            print(f"\n{node} stopped: box L200-000{number} authentic in {time.time() - started:.1f} s")
+        finally:
+            compose("start", node)
 
 
 def test_nothing_left_the_pc_and_no_script_error():
