@@ -1,6 +1,7 @@
 """What the app does: register and move lots, verify boxes, compare the database with the chain."""
 
 import json
+import functools
 import subprocess
 import threading
 import time
@@ -61,6 +62,15 @@ class Refused(Exception):
     pass
 
 
+def locked(method):
+    """Reads wait too, so a screen never sees a half-finished reset."""
+    @functools.wraps(method)
+    def run(self, *args, **kwargs):
+        with self.lock:
+            return method(self, *args, **kwargs)
+    return run
+
+
 class Service:
     def __init__(self, settings, clock=time.time):
         self.settings, self.clock = settings, clock
@@ -68,6 +78,7 @@ class Service:
         self.db = database.connect(settings.db_path)
         # shortcut: one lock for every request. Fine for one screen; queue per account for real traffic.
         self.lock = threading.RLock()
+        self.block_times = {}
 
     def start(self):
         meta = dict(self.db.execute("SELECT key, value FROM meta").fetchall())
@@ -86,8 +97,10 @@ class Service:
                 seed[lot] = {"root": root, "boxes": rows}
                 if lot == "L-042":
                     self.settings.labels_dir.mkdir(parents=True, exist_ok=True)
-                    (self.settings.labels_dir / f"{lot}.pdf").write_bytes(
-                        labels.pdf(lot, name, secret_codes, self.settings.base_url))
+                    ref, expiry = DEMO_LOTS[0][2], DEMO_LOTS[0][5]
+                    (self.settings.labels_dir / f"{lot}.pdf").write_bytes(labels.pdf(
+                        lot, name, secret_codes, self.settings.base_url,
+                        self._fingerprint(lot, ref, name, quantity, expiry, root)))
                     serial, code = secret_codes[16]  # box 0017
                     demo_labels += [
                         {"kind": "authentique", "serial": serial, "code": code, "city": "Fès"},
@@ -100,6 +113,15 @@ class Service:
             seed_path.write_text(json.dumps(seed))
         return json.loads(seed_path.read_text())
 
+    def _docs_hash(self, lot, name):
+        return hex32(keccak(text=f"Fiche de lot {lot} {name}"))
+
+    def _fingerprint(self, lot, ref, name, quantity, expiry, root):
+        docs = bytes.fromhex(self._docs_hash(lot, name)[2:])
+        return codes.lot_hash(b32(lot), b32(ref), quantity, codes.expiry_timestamp(expiry),
+                              bytes.fromhex(root[2:]), docs)
+
+    @locked
     def demo_boxes(self):
         return json.loads((self.settings.secrets_dir / "demo_labels.json").read_text())
 
@@ -189,7 +211,7 @@ class Service:
 
     def _store_lot(self, lot, maker, ref, name, quantity, expiry, rows, root):
         """Writes the product sheet and box proofs, and returns the matching contract call."""
-        docs = hex32(keccak(text=f"Fiche de lot {lot} {name}"))
+        docs = self._docs_hash(lot, name)
         self.db.execute("INSERT INTO lots VALUES (?, ?, ?, ?, ?, ?, ?)", (lot, ref, name, maker, quantity, expiry, docs))
         self.db.executemany("INSERT INTO boxes VALUES (?, ?, ?, ?)",
                             [(r["serial"], lot, r["commitment"], json.dumps(r["proof"])) for r in rows])
@@ -214,7 +236,8 @@ class Service:
                 self.db.execute("ROLLBACK")
                 raise
             self.db.execute("COMMIT")
-            return labels.pdf(lot, name, secret_codes, self.settings.base_url)
+            return labels.pdf(lot, name, secret_codes, self.settings.base_url,
+                              self._fingerprint(lot, ref, name, quantity, expiry, root))
 
     def ship(self, org, lot, to, quantity):
         with self.lock:
@@ -233,6 +256,24 @@ class Service:
         names = {row["org"]: row["name"] for row in self.db.execute("SELECT org, name FROM accounts")}
         return {account.address: (org, names.get(org, org)) for org, account in self.chain.accounts.items()}
 
+    @locked
+    def accounts(self):
+        return [dict(r) for r in self.db.execute("SELECT org, name, city, role FROM accounts")]
+
+    @locked
+    def stock(self, org):
+        address = self.chain.accounts[org].address
+        balance = self.chain.contract.functions.balanceOf
+        rows = self.db.execute("SELECT lot, product_name FROM lots ORDER BY lot").fetchall()
+        return [{"lot": r["lot"], "product": r["product_name"], "quantity": held}
+                for r in rows if (held := balance(b32(r["lot"]), address).call())]
+
+    def _block_time(self, number):
+        if number not in self.block_times:
+            self.block_times[number] = self.chain.w3.eth.get_block(number).timestamp
+        return self.block_times[number]
+
+    @locked
     def shipments(self):
         names, events = self._names(), self.chain.events()
         accepted = {e.args.shipmentId for e in events if e.event == "Accepted"}
@@ -242,6 +283,7 @@ class Service:
             for e in events if e.event == "Shipped"
         ]
 
+    @locked
     def events(self, lot):
         names = self._names()
         out = []
@@ -253,7 +295,7 @@ class Service:
                 if isinstance(value, bytes):
                     value = value.rstrip(b"\0").decode() if key in ("serial", "productRef") else hex32(value)
                 args[key] = names[value][1] if isinstance(value, str) and value in names else value
-            out.append({"event": e.event, "block": e.blockNumber, "tx": "0x" + e.transactionHash.hex().removeprefix("0x"),
+            out.append({"event": e.event, "block": e.blockNumber, "at": self._block_time(e.blockNumber), "tx": "0x" + e.transactionHash.hex().removeprefix("0x"),
                         "args": args})
         return out
 
@@ -263,20 +305,28 @@ class Service:
         except ContractCustomError:
             return None
 
+    @locked
     def lot_view(self, lot):
         """The lot as the chain records it, plus the off-chain names."""
         row = self.db.execute("SELECT * FROM lots WHERE lot = ?", (lot,)).fetchone()
         on_chain = self._chain_lot(lot)
         if not row or not on_chain:
             return None
-        maker, quantity, expiry, recalled, ref, _, _ = on_chain
-        return {"lot": lot, "product": row["product_name"], "maker": self._names()[maker][1], "quantity": quantity,
+        maker, quantity, expiry, recalled, ref, root, docs = on_chain
+        reason = None
+        if recalled:
+            logs = self.chain.contract.events.LotRecalled().get_logs(
+                argument_filters={"lotId": b32(lot)}, from_block=self.chain.deploy_block)
+            reason = logs[0].args.reason
+        return {"seal": codes.lot_hash(b32(lot), ref, quantity, expiry, root, docs), "recall_reason": reason, "lot": lot, "product": row["product_name"], "maker": self._names()[maker][1], "quantity": quantity,
                 "expiry": codes.expiry_day(expiry), "recalled": recalled,
                 "activated": self.chain.contract.functions.activatedCount(b32(lot)).call()}
 
+    @locked
     def lots(self):
         return [v for row in self.db.execute("SELECT lot FROM lots ORDER BY lot") if (v := self.lot_view(row["lot"]))]
 
+    @locked
     def integrity(self, lot):
         """Compares the database with the chain, field by field."""
         row = self.db.execute("SELECT * FROM lots WHERE lot = ?", (lot,)).fetchone()
@@ -320,8 +370,7 @@ class Service:
     def _answer(self, status, lot=None, **extra):
         title, message = MESSAGES[status]
         if status == "rappele":
-            reason = next(e["args"]["reason"] for e in self.events(lot["lot"]) if e["event"] == "LotRecalled")
-            message = f"{message} Motif : {reason}"
+            message = f"{message} Motif : {lot['recall_reason']}"
         return {"status": status, "title": title, "message": message, "lot": lot, **extra}
 
     def _status_without_code(self, lot):
@@ -333,6 +382,7 @@ class Service:
             return "perime"
         return None
 
+    @locked
     def look(self, serial):
         """A scan of the public QR. It can be photocopied, so it never says authentic."""
         _, lot = self._box(serial)
@@ -418,5 +468,6 @@ class Service:
             alerts.after_scan(self.db, serial, at, None)
             return self._answer(status, lot, lot_received=received, activated=activated)
 
+    @locked
     def all_alerts(self):
         return [dict(r) for r in self.db.execute("SELECT rule, serial, at, explanation FROM alerts ORDER BY id DESC")]

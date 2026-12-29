@@ -4,17 +4,20 @@ import sqlite3
 import time
 from contextlib import asynccontextmanager
 from datetime import date
+from io import BytesIO
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Path, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+import segno
 from pydantic import BaseModel, Field
 
 from .alerts import CITIES
 from .chain import Halted
-from .config import Settings
+from .config import ROOT, Settings
 from .service import Refused, Service
 
 Org = Literal["fabricant", "distributeur", "pharmacie", "regulateur", "fabricant2", "pharmacie2"]
@@ -100,6 +103,20 @@ def create_app(settings: Settings | None = None, clock=time.time) -> FastAPI:
         response.status_code = {"bloque": 429, "indisponible": 503}.get(answer["status"], 200)
         return answer
 
+    @app.get("/api/box/{serial}/qr.svg")
+    def qr(serial: Serial):
+        out = BytesIO()
+        segno.make(f"{service.settings.base_url}/b/{serial}", error="m").save(out, kind="svg", scale=4, border=2)
+        return Response(out.getvalue(), media_type="image/svg+xml")
+
+    @app.get("/api/accounts")
+    def accounts():
+        return service.accounts()
+
+    @app.get("/api/stock/{org}")
+    def stock(org: Org):
+        return service.stock(org)
+
     @app.get("/api/lots")
     def lots():
         return service.lots()
@@ -163,5 +180,16 @@ def create_app(settings: Settings | None = None, clock=time.time) -> FastAPI:
     @app.post("/api/demo/reset")
     def reset(body: Empty):
         return {"seconds": service.reset()}
+
+    # the built interface, if there is one: any other path is a screen of the single page app
+    dist = ROOT / "frontend" / "dist"
+    if dist.is_dir():
+        app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
+
+        @app.get("/{path:path}", include_in_schema=False)
+        def screen(path: str):
+            if path.startswith("api/"):
+                raise HTTPException(404, "Introuvable.")
+            return FileResponse(dist / "index.html")
 
     return app
