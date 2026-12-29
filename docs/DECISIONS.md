@@ -15,6 +15,6 @@ Reda can change any of these.
 | After the recall, no authentic box was left for the "one node stopped" step | A third ready box, from lot L-043, under "Autres boîtes à essayer" | The step can be done live |
 | Browsers drop requests when Docker adds or removes a network interface | The interface retries requests that are safe to repeat. A scan carries a number so a retry gets the same answer | A retried scan must not turn "Authentique" into "Déjà utilisé" |
 | The video needs an MP4 encoder and this PC has no ffmpeg | `imageio-ffmpeg`, installed in the project's `.venv` | No system install, no sudo |
-| Video length | 3 min 43 | Inside the 3 to 4 minutes asked |
+| Video length | 3 min 47 | Inside the 3 to 4 minutes asked |
 | Video in git or not | Not committed (`video/` holds it) | It shows demo secret codes |
 | `data/clone-check` (fresh-clone test) | Left on disk for Reda to delete | A safety check blocked the removal and it was not worked around |

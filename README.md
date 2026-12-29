@@ -44,7 +44,7 @@ to `labels/`. Git ignores both folders.
 
 ```bash
 ./scripts/test-contracts.sh                       # 32 contract tests, no network
-.venv/bin/pytest                                  # 44 API tests on a throwaway local chain
+.venv/bin/pytest                                  # 45 API tests on a throwaway local chain
 AUTHLOT_TEST_RPC=http://127.0.0.1:8545 .venv/bin/pytest   # the same on the 4 Besu nodes
 ./chain/prove.sh                                  # stops and restarts nodes
 ./e2e/run.sh                                      # the demo story in a browser, about 9 minutes
@@ -68,6 +68,7 @@ run `.venv/bin/python contracts/test/make_fixture.py`.
 - [Brief](docs/BRIEF.md)
 - [Screenshots](docs/screens/)
 - [Demo script](docs/DEMO.md), [jury questions](docs/QUESTIONS_JURY.md), [threat model](docs/THREAT_MODEL.md)
+- [Pour l'équipe](docs/EQUIPE.md)
 - [Report material](docs/rapport/), [decisions](docs/DECISIONS.md)
 - [Darija text, à relire](docs/DARIJA.md)
 - [Build plan](docs/PLAN.md)

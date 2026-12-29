@@ -65,8 +65,12 @@ Recovery grows with the halt, as the docs describe. Restarting all 4 resets the 
 - Demo video: `./e2e/record.sh` writes `video/authlot-demo.mp4` (1920x1080, 3 min 43). Not in git.
 - Report material: `docs/rapport/`, `docs/DEMO.md`, `docs/QUESTIONS_JURY.md`, `docs/THREAT_MODEL.md`.
 - Measured numbers: `docs/rapport/FACTS.md`.
-- Last runs: 44 API, 32 contract, 11 frontend and 10 browser tests (Chromium) pass.
-- Over the brief's 30 s target: reset after two stopped nodes (45.4 s). Not part of the live demo.
+- Last runs: 45 API, 32 contract, 11 frontend and 11 browser tests (Chromium) pass.
+- Fixed: the pharmacist's check and the explorer now follow what happens on other screens.
+- `docs/EQUIPE.md` for Marwa and Moustapha.
+- Video: the PC's time zone data is older than Morocco's return to GMT (20 Sept 2026), and the
+  date field shows mm/dd/yyyy because the recording browser is in English.
+- Over the brief's 30 s target: reset after two stopped nodes (36.7 to 45.4 s). Not part of the live demo.
 
 ## Next
 - Reda: watch the video, read `docs/DECISIONS.md`, have the darija reread (`docs/DARIJA.md`).
