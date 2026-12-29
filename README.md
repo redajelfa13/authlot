@@ -34,6 +34,7 @@ You need Linux, Docker with Compose, `git` and `curl`. The first command needs i
 ./start.sh           # 4 nodes and the app on http://127.0.0.1:8000 (API list: /docs)
 ./reset.sh           # back to the start of the demo story (app must be running)
 ./stop.sh            # stops the nodes and keeps the chain
+./check.sh           # before the defence: Docker, nodes, blocks, one customer page
 ```
 
 The first start writes demo keys and box codes to `secrets/` and the labels of lot L-042
