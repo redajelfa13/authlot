@@ -210,14 +210,25 @@ def test_the_demo_story(browser):
     shot(page, "10-sceau-modifie")
     page.get_by_role("button", name="Revenir à l’écran").click()
 
-    # step 8: one node stops, a box of the other lot is still verified
-    compose("stop", "regulateur")
+    # step 8: one node is stopped from the network screen, a box of the other lot is still verified
+    page.get_by_role("button", name="Réseau", exact=True).click()
+    summary = page.get_by_test_id("network-summary")
+    expect(summary).to_contain_text("4 nœuds sur 4")
+    page.get_by_role("button", name="Arrêter le nœud Régulateur (simulé)").click()
+    expect(summary).to_contain_text("3 nœuds sur 4 : le service continue")
+    page.get_by_role("button", name="Arrêter le nœud Pharmacies").click()
+    expect(page.get_by_text(re.compile("est déjà arrêté ou redémarre"))).to_be_visible()
+    expect(summary).to_contain_text("3 nœuds sur 4")
+    shot(page, "11-reseau-un-noeud-arrete")
     phone_page = open_page(browser, 360, 740, 2)
     phone_page.goto(f"{APP}/b/L100-0001?ville=Fès")
     phone_page.get_by_label("Code secret (12 caractères)").fill(codes[0])
     phone_page.get_by_role("button", name="Vérifier le code").click()
     status(phone_page, "authentique")
-    shot(phone_page, "11-un-noeud-arrete-authentique")
+    shot(phone_page, "12-un-noeud-arrete-authentique")
+    page.get_by_role("button", name="Redémarrer le nœud Régulateur (simulé)").click()
+    expect(summary).to_contain_text("4 nœuds sur 4", timeout=60_000)  # the node has to start
+    compose("stop", "regulateur")  # the reset below must also bring a node back
 
     started = time.time()
     page.get_by_role("button", name="Réinitialiser la démo").click()
@@ -236,6 +247,7 @@ def test_every_customer_state_and_darija(browser):
             big_word(page.locator("main h1"), 40)
         shot(page, name)
 
+    assert page.request.post(f"{APP}/api/demo/reset", data={}, timeout=120_000).ok
     boxes = page.request.get(f"{APP}/api/demo/boxes").json()
     genuine, unsold = boxes[0], boxes[2]
 
@@ -295,6 +307,7 @@ def test_every_customer_state_and_darija(browser):
     page.goto(f"{APP}/b/L042-0001?lang=fr")
     status(page, "loading")
     shot(page, "27-etat-chargement")
+    page.route("**/api/box/L042-0001", lambda route: route.abort())  # the retries fail too
     held[0].abort()
     status(page, "indisponible")
 
@@ -302,10 +315,6 @@ def test_every_customer_state_and_darija(browser):
 def test_staff_screens_and_small_projector(browser):
     page = open_page(browser, 1280, 720)
     assert page.request.post(f"{APP}/api/demo/reset", data={}, timeout=90_000).ok
-    for name in ("regulateur", "explorateur", "limites", "fabricant"):
-        page.goto(f"{APP}/{name}")
-        page.wait_for_load_state("networkidle") if name == "limites" else expect(page.locator("table").first).to_be_visible()
-        shot(page, f"40-{name}", full_page=True)
     page.goto(f"{APP}/")
     expect(page.get_by_role("img", name="Sceau du lot L-042")).to_be_visible()
     shot(page, "41-accueil")
@@ -330,6 +339,38 @@ def test_halted_network_is_said_plainly(browser):
     started = time.time()
     assert page.request.post(f"{APP}/api/demo/reset", data={}, timeout=180_000).ok
     print(f"\nreset with two nodes stopped: {time.time() - started:.1f} s")
+
+
+SCREENS = ["", "fabricant", "distributeur", "pharmacien", "regulateur", "reseau", "explorateur", "economie",
+           "limites", "demo"]
+
+
+@pytest.mark.parametrize("size,width,height", [("projecteur", 1920, 1080), ("petit-projecteur", 1280, 720),
+                                              ("telephone", 360, 740)])
+def test_every_screen_fits(browser, size, width, height):
+    page = open_page(browser, width, height, 2 if width < 500 else 1)
+    wide = []
+    for name in SCREENS:
+        page.goto(f"{APP}/{name}")
+        ready = (page.get_by_role("img", name="Sceau du lot L-042") if name == ""
+                 else page.locator("dl dt").first if name == "limites"
+                 else page.get_by_role("article").first if name == "demo" else page.locator("table").first)
+        expect(ready).to_be_visible()
+        page.wait_for_load_state("networkidle") if name not in ("reseau", "demo") else page.wait_for_timeout(2500)
+        if page.evaluate("document.documentElement.scrollWidth") > width:
+            wide.append(name or "accueil")
+        shot(page, f"{size}-{name or 'accueil'}", full_page=True)
+    assert wide == [], f"these screens scroll sideways at {width}px: {wide}"
+
+
+def test_economy_is_calculated_and_reacts(browser):
+    page = open_page(browser)
+    page.goto(f"{APP}/economie")
+    expect(page.get_by_test_id("break-even")).to_have_text("20 clients")
+    expect(page.get_by_test_id("arpu")).to_have_text(re.compile(r"1\s351,5 MAD / mois"))
+    expect(page.get_by_text("hypothèse de l’équipe").first).to_be_visible()
+    page.get_by_label("Coût variable par client", exact=True).fill("300")
+    expect(page.get_by_test_id("break-even")).to_have_text("23 clients")
 
 
 def heights():
