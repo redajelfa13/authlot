@@ -17,6 +17,11 @@ def kilometres(a: str, b: str) -> float:
     return 2 * 6371 * asin(sqrt(h))
 
 
+def _delay(hours: float) -> str:
+    minutes = round(hours * 60)
+    return "en moins d’une minute" if minutes < 1 else f"{minutes} minutes plus tard"
+
+
 def raise_alert(db, rule: str, serial: str, at: float, explanation: str):
     db.execute(
         "INSERT OR IGNORE INTO alerts (rule, serial, at, explanation) VALUES (?, ?, ?, ?)",
@@ -35,7 +40,7 @@ def after_scan(db, serial: str, at: float, city: str | None):
                 raise_alert(
                     db, "deux_villes", serial, at,
                     f"Règle « trajet impossible » : la boîte {serial} a été scannée à {other['city']} puis à {city}, "
-                    f"à {km:.0f} km, en {hours * 60:.0f} minutes. Au-delà de {MAX_KMH} km/h, nous supposons deux boîtes.",
+                    f"à {km:.0f} km, {_delay(hours)}. Au-delà de {MAX_KMH} km/h, nous supposons deux boîtes.",
                 )
     count = db.execute("SELECT COUNT(*) FROM scans WHERE serial = ? AND at > ?", (serial, at - 86400)).fetchone()[0]
     if count > MAX_SCANS_A_DAY:

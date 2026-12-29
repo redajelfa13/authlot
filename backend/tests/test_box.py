@@ -43,6 +43,7 @@ def test_copy_is_caught_with_first_date_and_city(api, genuine):
     alerts = {a["rule"]: a["explanation"] for a in api.get("/api/alerts").json()}
     assert "déjà" in alerts["code_reutilise"]
     assert "Fès" in alerts["deux_villes"] and "Agadir" in alerts["deux_villes"]
+    assert "en moins d’une minute" in alerts["deux_villes"]
 
 
 def test_two_cities_a_day_apart_is_not_an_impossible_trip(api, genuine):
