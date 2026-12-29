@@ -27,13 +27,33 @@ round change. Restarting only the 2 stopped nodes:
 
 Recovery grows with the halt, as the docs describe. Restarting all 4 resets the timeouts.
 
+## Milestone 2 (29 Dec)
+- Contract: members join by 3 of 4 founder votes, activations capped by pharmacy stock, 32 tests.
+- API, labels, verification, alerts, tamper check, reset.
+- API tests on Besu: 24 passed, 1 skipped (halted network, anvil only; checked by hand on Besu).
+- API tests on anvil: 25 passed.
+
+| Reset on Besu | Time |
+|---|---|
+| 4 nodes up (3 runs) | 13.9, 13.9, 14.1 s |
+| 1 node stopped | 19.9 s |
+| 2 nodes stopped (not in the live demo) | 45.5 s |
+
+## Not finished
+- No interface: customer page in the phone frame, staff screens, network, explorer, economy, limits.
+- No endpoint yet for node status or for stopping one node from the app.
+- No `check.sh`. No threat model, screenshots, diagrams, demo script or video.
+- A fresh clone was not retested after `setup.sh` gained the Python install.
+
 ## Next
-- Milestone 2 (API, labels, verification, alerts, tamper check, reset) starts only when Reda says so.
+- Milestone 3 starts only when Reda says so.
 
 ## Notes
 - The app's "bring nodes back" and reset must restart all 4 validators.
 - 1 node down slows the chain: 5 blocks in 40 s instead of about 20.
 - `activateBox` takes the preimage. The database stores only its hash (PLAN, decision 1).
-- Roles are fixed at deployment, one address per organisation. Nobody can add a member later.
 - A shipment can't be cancelled or refused.
+- The API has no login. The `as` field is the demo role switcher.
+- If blocks stop between the liveness check and the send, the activation stays pending and is mined later.
+- The result `non_distribue` is an addition to the brief's table.
 - Labels and screenshots of labels show secret codes. Use demo boxes only and keep label files out of git.

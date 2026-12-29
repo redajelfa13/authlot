@@ -10,7 +10,8 @@ All companies, brands and people in the demo are invented. The regulator is simu
 
 ## Status
 
-Milestone 1 is done: the 4-node network and the contract. There is no API or interface yet.
+Milestones 1 and 2 are done: the 4-node network, the contract and the API. There is no
+interface yet, so the QR codes point to a page that does not exist until milestone 3.
 
 ## Limits
 
@@ -24,13 +25,22 @@ Milestone 1 is done: the 4-node network and the contract. There is no API or int
 You need Linux, Docker with Compose, `git` and `curl`. The first command needs internet once.
 
 ```bash
-./scripts/setup.sh                          # images, contract libraries, compiler
-./chain/init.sh                             # validator keys and genesis, kept on your PC
-docker compose -f chain/docker-compose.yml up -d
-./chain/prove.sh                            # stops and restarts nodes, about 5 minutes
-./scripts/test-contracts.sh                 # 32 contract tests, no network
-./scripts/smoke-deploy.sh                   # deploys the contract on the running chain
-docker compose -f chain/docker-compose.yml stop
+./scripts/setup.sh   # images, contract libraries, compiler, Python packages
+./start.sh           # 4 nodes and the app on http://127.0.0.1:8000 (API list: /docs)
+./reset.sh           # back to the start of the demo story (app must be running)
+./stop.sh            # stops the nodes and keeps the chain
+```
+
+The first start writes demo keys and box codes to `secrets/` and the labels of lot L-042
+to `labels/`. Git ignores both folders.
+
+## Tests
+
+```bash
+./scripts/test-contracts.sh                       # 32 contract tests, no network
+.venv/bin/pytest                                  # 25 API tests on a throwaway local chain
+AUTHLOT_TEST_RPC=http://127.0.0.1:8545 .venv/bin/pytest   # the same on the 4 Besu nodes
+./chain/prove.sh                                  # stops and restarts nodes
 ```
 
 The 4 nodes are Fabricant (port 8545), Distributeur (8546), Pharmacies (8547) and
@@ -40,7 +50,7 @@ If 2 nodes were stopped, restart all 4 (`docker compose -f chain/docker-compose.
 Starting only the 2 stopped nodes left the chain halted for over 120 seconds in our test.
 
 The contract tests read proofs from `contracts/test/fixture.json`. To rebuild that file,
-install `requirements.txt` in a virtual environment and run `contracts/test/make_fixture.py`.
+run `.venv/bin/python contracts/test/make_fixture.py`.
 
 - [Brief](docs/BRIEF.md)
 - [Build plan](docs/PLAN.md)

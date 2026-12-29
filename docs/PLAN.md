@@ -25,7 +25,7 @@ The QR codes hold a `localhost` URL, so scanning means clicking the label or typ
 | Contract | Solidity, OpenZeppelin `AccessControl` and `MerkleProof` | contracts 5.6.1 |
 | Contract tests | Foundry, run from its Docker image, solc 0.8.39 | v1.11.0 |
 | Merkle tree in Python | `multiproof`, a port of OpenZeppelin's tree | 0.1.10 |
-| API | FastAPI, web3.py, SQLite, pytest | 0.170.2, 8.0.0, 9.2.0 |
+| API | FastAPI, web3.py, SQLite, pytest | 0.170.2, 7.16.0, 9.2.0 |
 | Labels | `segno` (QR) and `reportlab` (PDF) | 1.6.6, 5.2.0 |
 | Interface | React, Vite, Tailwind, TypeScript 5.x | 19.3.1, 8.4.6, 4.3.5 |
 | End-to-end tests | Playwright for Python | 1.66.1 |
