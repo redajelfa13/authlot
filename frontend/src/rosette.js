@@ -23,9 +23,9 @@ export function rosette(hash) {
   const depth = 7 + 5 * unit(1)
   const turn = unit(2) * ((2 * Math.PI) / lobes)
   const bands = [
-    { radius: 66, depth: 7 + 5 * unit(3), waves: lobes * (2 + (h[4] % 3)) },
-    { radius: 45, depth: 6 + 4 * unit(5), waves: 9 + (h[6] % 14) },
-    { radius: 23, depth: 7 + 4 * unit(7), waves: 3 + (h[0] >> 4) % 6 },
+    { radius: 66, depth: 7 + 5 * unit(3), waves: lobes * (2 + (h[4] % 3)), turn: unit(4) },
+    { radius: 45, depth: 6 + 4 * unit(5), waves: 9 + (h[6] % 14), turn: unit(6) },
+    { radius: 23, depth: 7 + 4 * unit(7), waves: 3 + (h[0] >> 4) % 6, turn: 0 },
   ]
 
   // The outline: one heavy line, readable from the back of a room.
@@ -40,7 +40,7 @@ export function rosette(hash) {
   const fine = bands.flatMap((band, b) =>
     Array.from({ length: 8 }, (_, k) => {
       const byte = unit(8 + b * 8 + k)
-      const phase = (k / 8 + byte / 8) * 2 * Math.PI
+      const phase = (k / 8 + byte / 8 + band.turn) * 2 * Math.PI
       return {
         ring: `band${b}`,
         lobes: band.waves,
