@@ -1,0 +1,143 @@
+<!doctype html>
+<!-- Design mockups only, not the app. ?dir=a|b & state=authentique|utilise|rappele  or  ?dir=a|b & state=sceau -->
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AuthLot, maquettes</title>
+<link rel="stylesheet" href="/frontend/node_modules/@fontsource/spectral/400.css">
+<link rel="stylesheet" href="/frontend/node_modules/@fontsource/spectral/600.css">
+<link rel="stylesheet" href="/frontend/node_modules/@fontsource/source-sans-3/400.css">
+<link rel="stylesheet" href="/frontend/node_modules/@fontsource/source-sans-3/600.css">
+<link rel="stylesheet" href="/frontend/node_modules/@fontsource-variable/archivo/wdth.css">
+<link rel="stylesheet" href="/frontend/node_modules/@fontsource/noto-naskh-arabic/500.css">
+<style>
+  :root {
+    --ink: #12235A; --ink-soft: #465277; --silver: #B8C1D1; --paper: #F3F6FA; --white: #fff;
+    --ok: #0A6847; --warn: #8F4B00; --stop: #A8112D;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { color: var(--ink); background: var(--paper); font-variant-numeric: tabular-nums lining-nums; }
+  svg.seal path { fill: none; stroke: currentColor; }
+  .lang { font: 500 15px 'Noto Naskh Arabic'; border: 1px solid currentColor; border-radius: 4px; padding: 0 10px 2px; }
+  header { display: flex; justify-content: space-between; align-items: center; }
+  dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--silver); }
+  dt { color: var(--ink-soft); } dd { font-weight: 600; text-align: right; }
+  ol { list-style: none; padding: 0; }
+  ol li { position: relative; padding: 0 0 14px 22px; line-height: 1.3; }
+  ol li::before { content: ''; position: absolute; left: 0; top: 4px; width: 9px; height: 9px; border: 2px solid var(--ink); border-radius: 50%; background: var(--white); }
+  ol li:not(:last-child)::after { content: ''; position: absolute; left: 6px; top: 17px; bottom: 1px; width: 1px; background: var(--silver); }
+  ol small { display: block; color: var(--ink-soft); font-size: 14px; }
+  h2 { font-size: 17px; margin: 20px 0 10px; }
+  .demo { font-size: 13px; color: var(--ink-soft); margin-top: 8px; }
+
+  /* A: certificate */
+  .a { font: 400 16px/1.4 'Source Sans 3'; padding: 9px; min-height: 100vh; }
+  .a .frame { border: 1px solid var(--ink); outline: 1px solid var(--silver); outline-offset: 4px; background: var(--white); padding: 14px 18px 22px; min-height: calc(100vh - 18px); }
+  .a .brand { font: 600 19px Spectral; }
+  .a .sealbox { position: relative; width: 196px; height: 196px; margin: 12px auto 8px; color: var(--c); }
+  .a .sealbox svg.seal { width: 100%; height: 100%; }
+  .a .glyph { position: absolute; inset: 71px; border-radius: 50%; background: var(--c); color: var(--white); display: grid; place-items: center; }
+  .a h1 { font: 600 32px/1.1 Spectral; color: var(--c); text-align: center; }
+  .a .msg { text-align: center; font-size: 17px; margin: 6px auto 0; max-width: 28ch; }
+  .a .why { margin-top: 12px; padding: 9px 12px; border-top: 2px solid var(--c); border-bottom: 2px solid var(--c); color: var(--c); font-weight: 600; text-align: center; }
+  .a dl { margin-top: 16px; }
+
+  /* B: security label */
+  .b { font: 400 16px/1.4 'Archivo Variable'; background: var(--white); }
+  .b .block { position: relative; background: var(--c); color: var(--white); padding: 16px 20px; height: 330px; overflow: hidden; }
+  .b .block header { position: relative; }
+  .b .brand { font-weight: 800; font-stretch: 112%; font-size: 17px; }
+  .b .void { position: absolute; inset: 0; font: 800 11px/19px 'Archivo Variable'; letter-spacing: .06em; opacity: .16; white-space: nowrap; transform: rotate(-18deg) scale(1.6); }
+  .b .stripes { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: repeating-linear-gradient(-45deg, var(--white) 0 12px, transparent 12px 24px); }
+  .b .icon { position: relative; margin-top: 22px; }
+  .b h1 { position: relative; font-weight: 850; font-stretch: 66%; font-size: 68px; line-height: .94; margin-top: 10px; }
+  .b .msg { position: relative; font-size: 17px; line-height: 1.35; margin-top: 10px; max-width: 30ch; }
+  .b .foil { position: absolute; right: 16px; top: 262px; width: 152px; height: 152px; border-radius: 50%; padding: 7px; color: var(--ink); z-index: 2;
+    background: conic-gradient(from 20deg, #EEF2F7, #9DA9BD, #fff, #AAB6C9, #F3F6FA, #95A2B8, #EEF2F7); box-shadow: 0 0 0 3px var(--white); }
+  .b .foil svg.seal { width: 100%; height: 100%; }
+  .b .label { padding: 20px 20px 28px; }
+  .b .product { font-weight: 700; font-stretch: 85%; font-size: 23px; line-height: 1.15; max-width: 50%; min-height: 76px; }
+  .b .why { margin: 14px 0 4px; font-weight: 700; color: var(--c); border: 2px solid var(--c); padding: 9px 12px; }
+  .b dl { margin-top: 10px; }
+  .b .tear { border-top: 3px dotted var(--silver); margin-top: 18px; }
+
+  /* seal comparison, projected: 1280 x 720 */
+  .cmp { height: 720px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr auto; text-align: center; }
+  .cmp svg.seal { width: 400px; height: 400px; }
+  .cmp.a { font: 400 26px 'Source Sans 3'; padding: 22px; min-height: 0; background: var(--white); border: 1px solid var(--ink); outline: 1px solid var(--silver); outline-offset: -10px; }
+  .cmp.a h1 { grid-column: 1 / -1; font: 600 44px Spectral; color: var(--stop); }
+  .cmp.a figure { align-self: center; } .cmp.a figcaption { font: 600 30px Spectral; margin-top: 8px; }
+  .cmp.a p { grid-column: 1 / -1; }
+  .cmp.b { font: 400 26px 'Archivo Variable'; grid-template-rows: 1fr auto; color: var(--white); background: var(--white); min-height: 0; }
+  .cmp.b figure { padding: 26px 0 0; background: var(--ink); } .cmp.b figure.bad { background: var(--stop); }
+  .cmp.b figcaption { font-weight: 850; font-stretch: 66%; font-size: 96px; line-height: 1; margin-bottom: 6px; }
+  .cmp.b p { font-size: 28px; margin-top: 4px; }
+  .cmp.b .verdict { grid-column: 1 / -1; background: var(--white); color: var(--ink); font-weight: 800; font-stretch: 80%; font-size: 36px; margin: 0; padding: 18px; }
+  b { font-weight: 700; }
+</style>
+<body></body>
+<script type="module">
+import { rosette } from '/frontend/src/rosette.js'
+
+// real fingerprints of L-042: as recorded on the chain, and after the expiry date is altered in SQLite
+const CHAIN = '0xcf7677a3341b01a4462c163a22b3a2f5092fa320b95012d02ec35547d13a2438'
+const ALTERED = '0x8f8dba800bf04ae9045df6ab8464f675e1b5cc6617f9cebd9031b688e1347ce5'
+const seal = (hash) => `<svg class="seal" viewBox="-100 -100 200 200" role="img" aria-label="Sceau du lot L-042">${
+  rosette(hash).map((r) => `<path d="${r.d}" stroke-width="${r.width}"/>`).join('')}</svg>`
+
+const icon = (name, size) => `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true">${{
+  ok: '<circle cx="24" cy="24" r="20"/><path d="M14 25l7 7 14-16"/>',
+  warn: '<path d="M5 14h25v29H5z"/><path d="M16 14V5h27v29H30"/><path d="M17.5 22v9M17.5 35v4"/>',
+  stop: '<path d="M16 4h16l12 12v16L32 44H16L4 32V16z"/><path d="M24 13v15M24 32v5"/>',
+}[name]}</svg>`
+
+const STATES = {
+  authentique: { c: 'var(--ok)', icon: 'ok', title: 'Authentique', msg: 'Première vérification de cette boîte.' },
+  utilise: { c: 'var(--warn)', icon: 'warn', title: 'Déjà utilisé', msg: 'Ne pas utiliser sans l’avis du pharmacien.',
+    why: 'Ce code a servi le 29/12/2026 à Fès.' },
+  rappele: { c: 'var(--stop)', icon: 'stop', title: 'Lot rappelé', msg: 'Ne pas utiliser. Rapportez la boîte à la pharmacie.',
+    why: 'Motif : filtre UV non conforme (donnée de démo).' },
+}
+const facts = `<dl>
+  <div><dt>Fabricant</dt><dd>Laboratoires Sahlune</dd></div>
+  <div><dt>Lot</dt><dd>L-042</dd></div>
+  <div><dt>Boîte</dt><dd>L042-0017</dd></div>
+  <div><dt>Péremption</dt><dd>30/06/2028</dd></div></dl>`
+const journey = `<h2>Le chemin de ce lot</h2><ol>
+  <li>Fabriqué et enregistré<small>Laboratoires Sahlune, Casablanca, 500 boîtes</small></li>
+  <li>Reçu par le distributeur<small>Atlaneo Distribution, Casablanca</small></li>
+  <li>Reçu par la pharmacie<small>Pharmacie Zellivane, Fès, 100 boîtes</small></li></ol>
+  <p class="demo">Données de démonstration.</p>`
+const head = `<header><span class="brand">AuthLot</span><span class="lang" lang="ar">الدارجة</span></header>`
+
+const pages = {
+  a: (s) => `<main class="a" style="--c:${s.c}"><div class="frame">${head}
+    <div class="sealbox">${seal(CHAIN)}<span class="glyph">${icon(s.icon, 34)}</span></div>
+    <h1>${s.title}</h1><p class="msg">${s.msg}</p>${s.why ? `<p class="why">${s.why}</p>` : ''}
+    <dl><div><dt>Produit</dt><dd>Solvéane Solaire SPF 50</dd></div></dl>${facts.replace('<dl>', '<dl style="margin:0">')}${journey}</div></main>`,
+  b: (s, key) => `<main class="b" style="--c:${s.c}"><div class="block">
+    ${key === 'utilise' ? `<div class="void" aria-hidden="true">${'DÉJÀ UTILISÉ   '.repeat(9).concat('<br>').repeat(26)}</div>` : ''}
+    ${head}<div class="icon">${icon(s.icon, 50)}</div><h1>${s.title}</h1><p class="msg">${s.msg}</p>
+    ${key === 'rappele' ? '<div class="stripes"></div>' : ''}</div>
+    <div class="foil">${seal(CHAIN)}</div>
+    <div class="label"><p class="product">Solvéane Solaire SPF 50</p>${s.why ? `<p class="why">${s.why}</p>` : ''}${facts}<div class="tear"></div>${journey}</div></main>`,
+}
+
+const compare = {
+  a: `<main class="cmp a"><h1>Le sceau ne correspond plus au registre</h1>
+    <figure style="color:var(--ink)">${seal(CHAIN)}<figcaption>Registre partagé</figcaption><p>Péremption 30/06/2028</p></figure>
+    <figure style="color:var(--stop)">${seal(ALTERED)}<figcaption style="color:var(--stop)">Base de données</figcaption><p>Péremption <b>30/06/2029</b></p></figure>
+    <p>Un seul champ a été modifié : la date de péremption.</p></main>`,
+  b: `<main class="cmp b">
+    <figure><figcaption>Registre</figcaption>${seal(CHAIN)}<p>Péremption 30/06/2028</p></figure>
+    <figure class="bad"><figcaption>Base modifiée</figcaption>${seal(ALTERED)}<p>Péremption <b>30/06/2029</b></p></figure>
+    <p class="verdict">Un seul champ a été modifié : la date de péremption.</p></main>`,
+}
+
+const q = new URLSearchParams(location.search)
+const [dir, state] = [q.get('dir'), q.get('state')]
+document.body.innerHTML = state === 'sceau' ? compare[dir] : pages[dir](STATES[state], state)
+await document.fonts.ready
+document.body.dataset.ready = '1'
+</script>
+</html>

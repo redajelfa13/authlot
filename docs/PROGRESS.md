@@ -45,8 +45,13 @@ Recovery grows with the halt, as the docs describe. Restarting all 4 resets the 
 - No `check.sh`. No threat model, screenshots, diagrams, demo script or video.
 - A fresh clone was not retested after `setup.sh` gained the Python install.
 
+## Milestone 3, design step (29 Dec)
+- Tokens (`docs/design/TOKENS.md`), seal drawing (`frontend/src/rosette.js`, 5 tests).
+- Two directions of the customer result page, screenshots in `docs/design/`.
+- Mockups only. They are rebuilt with `.venv/bin/python design/shoot.py`.
+
 ## Next
-- Milestone 3 starts only when Reda says so.
+- Reda chooses direction A or B. No screen is built before that.
 
 ## Notes
 - The app's "bring nodes back" and reset must restart all 4 validators.
