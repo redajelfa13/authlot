@@ -62,7 +62,8 @@ def test_a_dead_first_node_is_skipped(env, rpc, tmp_path):
 
 def test_node_dying_on_a_send_does_not_send_it_again(env, rpc, tmp_path):
     sent = []
-    first, second = Node(rpc, sent), Node(rpc, sent)
+    one = rpc.split(",")[0]  # on Besu, rpc lists the four nodes
+    first, second = Node(one, sent), Node(one, sent)
     try:
         with client_on(env[1], tmp_path, f"{first.url},{second.url}") as api:
             assert api.post("/api/demo/reset", json={}).status_code == 200
