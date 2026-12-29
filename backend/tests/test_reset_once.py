@@ -1,20 +1,13 @@
 """A browser that lost the answer asks for the reset again: the demo must not be reset twice."""
 
-import threading
+from conftest import scan
 
 
-def test_a_reset_asked_again_while_running_does_not_run_twice(api, monkeypatch):
-    chain = api.app.state.service.chain
-    deploy, deployed = chain.deploy, []
-    monkeypatch.setattr(chain, "deploy", lambda: (deployed.append(1), deploy())[1])
-    answers = []
-    ask = lambda: answers.append(api.post("/api/demo/reset", json={}).status_code)
-    first, second = threading.Thread(target=ask), threading.Thread(target=ask)
-    first.start()
-    while not deployed:
-        first.join(0.05)
-    second.start()
-    first.join()
-    second.join()
-    assert answers == [200, 200] and len(deployed) == 1
-    assert api.post("/api/demo/reset", json={}).status_code == 200 and len(deployed) == 2  # a later one does run
+def test_a_retried_reset_does_not_reset_again(api, genuine):
+    body = {"request_id": "9b2f0c3a-1d4e-4f6a-8b7c-5e9d1a2f3c4b"}
+    assert api.post("/api/demo/reset", json=body).status_code == 200
+    assert scan(api, genuine["serial"], genuine["code"]).json()["status"] == "authentique"
+    assert api.post("/api/demo/reset", json=body).status_code == 200  # the retry, after the work was done
+    assert scan(api, genuine["serial"], genuine["code"]).json()["status"] == "deja_utilise"  # nothing was wiped
+    assert api.post("/api/demo/reset", json={}).status_code == 200  # a new click does reset
+    assert scan(api, genuine["serial"], genuine["code"]).json()["status"] == "authentique"

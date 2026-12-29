@@ -44,7 +44,7 @@ export function Demo() {
   const tamper = () => action.run(async () => { await post('/api/demo/tamper', {}); setSealOf('L-042') },
     'La base de données a été modifiée directement, sans passer par le registre.')
   const reset = () => action.run(async () => {
-    await post('/api/demo/reset', {})
+    await post('/api/demo/reset', { request_id: crypto.randomUUID() })
     revealed.current = {}
     setSealOf(undefined)
     setScan({ url: '/client', key: scan.key + 1 })

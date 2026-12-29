@@ -66,6 +66,7 @@ class Empty(BaseModel):
 
 class Reset(Empty):
     story: bool = False  # leave L-042 to be registered on screen
+    request_id: str | None = Field(None, pattern=r"^[0-9a-f-]{36}$")
 
 
 def create_app(settings: Settings | None = None, clock=time.time) -> FastAPI:
@@ -207,7 +208,7 @@ def create_app(settings: Settings | None = None, clock=time.time) -> FastAPI:
 
     @app.post("/api/demo/reset")
     def reset(body: Reset):
-        return {"seconds": service.reset(body.story)}
+        return {"seconds": service.reset(body.story, body.request_id)}
 
     # the built interface, if there is one: any other path is a screen of the single page app
     dist = ROOT / "frontend" / "dist"
