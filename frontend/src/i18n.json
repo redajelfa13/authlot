@@ -1,0 +1,242 @@
+{
+ "brand": {
+  "fr": "AuthLot",
+  "ar": "AuthLot"
+ },
+ "switch": {
+  "fr": "الدارجة",
+  "ar": "Français"
+ },
+ "status.code_connu": {
+  "fr": "Code connu",
+  "ar": "الكود معروف"
+ },
+ "status.authentique": {
+  "fr": "Authentique",
+  "ar": "أصلية"
+ },
+ "status.deja_utilise": {
+  "fr": "Déjà utilisé",
+  "ar": "تستعمل من قبل"
+ },
+ "status.code_faux": {
+  "fr": "Code secret faux",
+  "ar": "الكود السري غالط"
+ },
+ "status.bloque": {
+  "fr": "Trop d’essais",
+  "ar": "بزاف د المحاولات"
+ },
+ "status.inconnu": {
+  "fr": "Inconnu",
+  "ar": "ما معروفاش"
+ },
+ "status.rappele": {
+  "fr": "Lot rappelé",
+  "ar": "هاد الدفعة تسحبات"
+ },
+ "status.perime": {
+  "fr": "Périmé",
+  "ar": "سالات المدة"
+ },
+ "status.non_distribue": {
+  "fr": "Jamais arrivé en pharmacie",
+  "ar": "عمرها ما وصلات للفارماسيان"
+ },
+ "status.indisponible": {
+  "fr": "Vérification impossible",
+  "ar": "ما قدرناش نتأكدو"
+ },
+ "status.loading": {
+  "fr": "Vérification…",
+  "ar": "كنتأكدو…"
+ },
+ "status.empty": {
+  "fr": "Scannez une boîte",
+  "ar": "سكاني العلبة"
+ },
+ "msg.code_connu": {
+  "fr": "Ce code QR ne prouve rien à lui seul. Grattez et saisissez le code pour confirmer.",
+  "ar": "هاد الكود QR بوحدو ما كيتبت والو. حك ودخل الكود باش تأكد."
+ },
+ "msg.authentique": {
+  "fr": "Première vérification de cette boîte.",
+  "ar": "هادي أول مرة كتأكد فيها هاد العلبة."
+ },
+ "msg.deja_utilise": {
+  "fr": "Ne pas utiliser sans l’avis du pharmacien.",
+  "ar": "ما تستعملهاش حتى تسول الفارماسيان."
+ },
+ "msg.code_faux": {
+  "fr": "Vérifiez les 12 caractères sous la zone grattée.",
+  "ar": "راجع 12 حرف ورقم اللي تحت البلاصة اللي حكيتي."
+ },
+ "msg.bloque": {
+  "fr": "Réessayez dans quelques minutes.",
+  "ar": "عاود من بعد شي دقايق."
+ },
+ "msg.inconnu": {
+  "fr": "Ne pas utiliser. Prévenez le pharmacien.",
+  "ar": "ما تستعملهاش. علم الفارماسيان."
+ },
+ "msg.rappele": {
+  "fr": "Ne pas utiliser. Rapportez la boîte à la pharmacie.",
+  "ar": "ما تستعملهاش. رجع العلبة للفارماسي."
+ },
+ "msg.perime": {
+  "fr": "La date de péremption est dépassée. Ne pas utiliser.",
+  "ar": "التاريخ ديالها فات. ما تستعملهاش."
+ },
+ "msg.non_distribue": {
+  "fr": "Aucune pharmacie n’a reçu cette quantité. Ne pas utiliser.",
+  "ar": "حتى فارماسي ما توصلات بهاد العدد. ما تستعملهاش."
+ },
+ "msg.indisponible": {
+  "fr": "Le registre ne peut rien enregistrer pour le moment. Ne considérez pas la boîte comme vérifiée. Réessayez.",
+  "ar": "السجل ما يقدرش يسجل والو دابا. ما تحسبش العلبة متأكد منها. عاود."
+ },
+ "msg.empty": {
+  "fr": "Scannez le code QR imprimé sur la boîte, ou saisissez son numéro de série.",
+  "ar": "سكاني الكود QR اللي فالعلبة، ولا كتب الرقم ديالها."
+ },
+ "code.label": {
+  "fr": "Code secret (12 caractères)",
+  "ar": "الكود السري (12)"
+ },
+ "code.help": {
+  "fr": "Il se trouve sous la zone à gratter de la boîte.",
+  "ar": "كاين تحت البلاصة اللي كتحك فالعلبة."
+ },
+ "code.paste": {
+  "fr": "Recopier le code gratté (démo)",
+  "ar": "نقل الكود اللي حكيتي (ديمو)"
+ },
+ "code.submit": {
+  "fr": "Vérifier le code",
+  "ar": "تأكد من الكود"
+ },
+ "code.retry": {
+  "fr": "Réessayer",
+  "ar": "عاود"
+ },
+ "city.label": {
+  "fr": "Votre ville (facultatif)",
+  "ar": "المدينة ديالك (إلا بغيتي)"
+ },
+ "city.none": {
+  "fr": "Ne pas indiquer",
+  "ar": "بلا ما نقول"
+ },
+ "first": {
+  "fr": "Première vérification",
+  "ar": "أول مرة تأكدات"
+ },
+ "this": {
+  "fr": "Cette vérification",
+  "ar": "هاد المرة"
+ },
+ "nocity": {
+  "fr": "ville non indiquée",
+  "ar": "المدينة ما تقالتش"
+ },
+ "copy": {
+  "fr": "Une de ces deux boîtes est peut-être une copie.",
+  "ar": "يمكن وحدة من هاد جوج علب تكون مقلدة."
+ },
+ "attempts": {
+  "fr": "Essais restants",
+  "ar": "المحاولات اللي بقاو"
+ },
+ "reason": {
+  "fr": "Motif",
+  "ar": "السبب"
+ },
+ "maker": {
+  "fr": "Fabricant",
+  "ar": "الشركة المصنعة"
+ },
+ "lot": {
+  "fr": "Lot",
+  "ar": "الدفعة"
+ },
+ "box": {
+  "fr": "Boîte",
+  "ar": "العلبة"
+ },
+ "expiry": {
+  "fr": "Péremption",
+  "ar": "تاريخ الصلاحية"
+ },
+ "journey": {
+  "fr": "Le chemin de ce lot",
+  "ar": "الطريق ديال هاد الدفعة"
+ },
+ "journey.made": {
+  "fr": "Fabriqué et enregistré",
+  "ar": "تصنعات وتسجلات"
+ },
+ "journey.distributeur": {
+  "fr": "Reçu par le distributeur",
+  "ar": "وصلات للموزع"
+ },
+ "journey.pharmacie": {
+  "fr": "Reçu par la pharmacie",
+  "ar": "وصلات للفارماسي"
+ },
+ "journey.recall": {
+  "fr": "Lot rappelé par",
+  "ar": "اللي سحب الدفعة"
+ },
+ "boxes": {
+  "fr": "boîtes",
+  "ar": "علبة"
+ },
+ "serial.label": {
+  "fr": "Numéro de série",
+  "ar": "رقم العلبة"
+ },
+ "serial.submit": {
+  "fr": "Voir la boîte",
+  "ar": "شوف العلبة"
+ },
+ "demo": {
+  "fr": "Données de démonstration.",
+  "ar": "معلومات للتجربة فقط."
+ },
+ "seal": {
+  "fr": "Sceau du lot",
+  "ar": "الطابع ديال الدفعة"
+ },
+ "city.Casablanca": {
+  "fr": "Casablanca",
+  "ar": "الدار البيضاء"
+ },
+ "city.Rabat": {
+  "fr": "Rabat",
+  "ar": "الرباط"
+ },
+ "city.Fès": {
+  "fr": "Fès",
+  "ar": "فاس"
+ },
+ "city.Meknès": {
+  "fr": "Meknès",
+  "ar": "مكناس"
+ },
+ "city.Marrakech": {
+  "fr": "Marrakech",
+  "ar": "مراكش"
+ },
+ "city.Agadir": {
+  "fr": "Agadir",
+  "ar": "أكادير"
+ },
+ "city.Tanger": {
+  "fr": "Tanger",
+  "ar": "طنجة"
+ },
+ "city.Oujda": {
+  "fr": "Oujda",
+  "ar": "وجدة"
+ }
+}

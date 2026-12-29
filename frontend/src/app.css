@@ -1,0 +1,16 @@
+.seal path { fill: none; stroke: currentColor; }
+.seal-small { width: 44px; height: 44px; }
+.seal-small path { stroke-width: 0.9; }
+.seal-small path:first-child { stroke-width: 6; }
+.seal-label { width: 54px; height: 54px; margin-left: auto; flex-shrink: 0; }
+.seal-hero { width: 100%; max-width: 360px; justify-self: center; }
+
+/* the customer's phone, scaled down when the projector is short */
+.phone { width: 376px; height: 756px; border: 8px solid var(--color-ink); border-radius: 34px; overflow: hidden; background: #fff; }
+.phone iframe { width: 360px; height: 740px; border: 0; }
+@media (max-height: 780px) { .phone { zoom: 0.9; } }
+@media (max-height: 700px) { .phone { zoom: 0.8; } }
+@media (max-width: 1100px) {
+  .demo-view { flex-wrap: wrap; height: auto; overflow: visible; }
+  .demo-view > .phone-column { width: 100%; padding-block: 16px; }
+}

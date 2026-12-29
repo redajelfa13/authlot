@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource/noto-naskh-arabic/500.css';
+@import '@fontsource/noto-naskh-arabic/700.css';
+
+@theme {
+  --color-ink: #12235a;
+  --color-ink-soft: #465277;
+  --color-silver: #b8c1d1;
+  --color-paper: #f3f6fa;
+  --color-ok: #0a6847;
+  --color-warn: #8f4b00;
+  --color-stop: #a8112d;
+  --font-sans: 'Archivo Variable', 'Noto Naskh Arabic', sans-serif;
+}
+
+body { color: var(--color-ink); background: #fff; font-variant-numeric: tabular-nums lining-nums; }
+:focus-visible { outline: 3px solid #3d6ef5; outline-offset: 2px; }
+
+/* staff screens: calm, white, tables; colour only on statuses */
+@layer components {
+  .staff h1 { @apply text-3xl font-extrabold; font-stretch: 75%; }
+  .staff h2 { @apply mt-8 mb-2 text-lg font-bold; }
+  .staff table { @apply w-full border-collapse text-left; }
+  .staff th { @apply border-b-2 border-ink py-2 pr-4 text-sm font-semibold text-ink-soft; }
+  .staff td { @apply border-b border-silver py-2 pr-4 align-middle; }
+  .staff input, .staff select { @apply rounded border border-ink-soft bg-white px-2 py-1.5; }
+  .staff label { @apply flex flex-col gap-1 text-sm font-semibold text-ink-soft; }
+  .staff label > * { @apply text-base font-normal text-ink; }
+  .btn { @apply cursor-pointer rounded border border-ink px-3 py-1.5 font-semibold disabled:cursor-default disabled:opacity-50; }
+  .btn-main { @apply bg-ink text-white; }
+  .status { @apply inline-flex items-center gap-1.5 font-bold whitespace-nowrap; }
+  .status-ok { @apply text-ok; }
+  .status-warn { @apply text-warn; }
+  .status-stop { @apply text-stop; }
+  .empty { @apply border-y border-silver py-4 text-ink-soft; }
+  .error { @apply my-3 border-2 border-stop px-3 py-2 font-semibold text-stop; }
+  .notice { @apply my-3 border-2 border-ink px-3 py-2 font-semibold; }
+}
