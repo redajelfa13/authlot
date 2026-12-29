@@ -63,6 +63,10 @@ class Empty(BaseModel):
     """A JSON body is required, so another web page cannot trigger these actions from the browser."""
 
 
+class Reset(Empty):
+    story: bool = False  # leave L-042 to be registered on screen
+
+
 def create_app(settings: Settings | None = None, clock=time.time) -> FastAPI:
     service = Service(settings or Settings(), clock)
 
@@ -200,8 +204,8 @@ def create_app(settings: Settings | None = None, clock=time.time) -> FastAPI:
         return JSONResponse({"detail": str(error)}, 409)
 
     @app.post("/api/demo/reset")
-    def reset(body: Empty):
-        return {"seconds": service.reset()}
+    def reset(body: Reset):
+        return {"seconds": service.reset(body.story)}
 
     # the built interface, if there is one: any other path is a screen of the single page app
     dist = ROOT / "frontend" / "dist"

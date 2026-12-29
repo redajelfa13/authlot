@@ -124,7 +124,12 @@ class Service:
 
     @locked
     def demo_boxes(self):
-        return json.loads((self.settings.secrets_dir / "demo_labels.json").read_text())
+        boxes = json.loads((self.settings.secrets_dir / "demo_labels.json").read_text())
+        relabelled = self.settings.secrets_dir / "story_labels.json"
+        if relabelled.exists():  # L-042 was registered on screen, so its boxes carry new codes
+            new = json.loads(relabelled.read_text())
+            boxes = [{**box, **new} if box["serial"] == new["serial"] else box for box in boxes]
+        return boxes
 
     def _revive_network(self):
         compose = self.settings.compose_file
@@ -151,13 +156,16 @@ class Service:
             time.sleep(0.3)
         return False
 
-    def reset(self) -> float:
+    def reset(self, story=False) -> float:
+        """`story` leaves L-042 out, so that the manufacturer can register it on screen."""
         with self.lock:
             started = time.time()
             self._revive_network()
             if not self._wait_for_blocks(90):
                 raise Halted
             seed = self._seed()
+            (self.settings.secrets_dir / "story_labels.json").unlink(missing_ok=True)
+            wanted = lambda lot: not (story and lot == "L-042")
             chain = self.chain
             chain.deploy()
             c = chain.contract.functions
@@ -169,6 +177,8 @@ class Service:
             self.db.executemany("INSERT INTO accounts VALUES (?, ?, ?, ?)", ORGANISATIONS)
             registrations = {}
             for lot, maker, ref, name, quantity, expiry in DEMO_LOTS:
+                if not wanted(lot):
+                    continue
                 registrations[lot] = (
                     maker, self._store_lot(lot, maker, ref, name, quantity, expiry, seed[lot]["boxes"], seed[lot]["root"]))
             self.db.execute("COMMIT")
@@ -189,21 +199,20 @@ class Service:
                  for org, role in roles.items() for voter in ("fabricant", "distributeur", "pharmacie")]
                 + [call for call in registrations.values() if call[0] == "fabricant"])
 
-            first = chain.send_many([
-                registrations["L-017"],
-                ship("L-042", "fabricant", "distributeur", 500),
-                ship("L-043", "fabricant", "distributeur", 200),
-                ship("L-031", "fabricant", "pharmacie", 40),
-            ])[1:]
+            # (lot, from, to, quantity): the custody history each demo lot starts with
+            sent = [s for s in [("L-042", "fabricant", "distributeur", 500), ("L-043", "fabricant", "distributeur", 200),
+                                ("L-031", "fabricant", "pharmacie", 40)] if wanted(s[0])]
+            onward = [s for s in [("L-042", "distributeur", "pharmacie", 100), ("L-043", "distributeur", "pharmacie2", 60)]
+                      if wanted(s[0])]
+            first = chain.send_many([registrations["L-017"]] + [ship(*s) for s in sent])[1:]
 
             recall = c.recallLot(b32("L-031"), "Conservateur non conforme (donnée de démo)")
             second = chain.send_many(
-                accepts(first, ["distributeur", "distributeur", "pharmacie"])
-                + [ship("L-042", "distributeur", "pharmacie", 100), ship("L-043", "distributeur", "pharmacie2", 60),
-                   ship("L-017", "fabricant2", "distributeur", 120),  # stays in transit on purpose
+                accepts(first, [s[2] for s in sent]) + [ship(*s) for s in onward]
+                + [ship("L-017", "fabricant2", "distributeur", 120),  # stays in transit on purpose
                    ("fabricant", recall)])
 
-            chain.send_many(accepts(second[3:5], ["pharmacie", "pharmacie2"]))
+            chain.send_many(accepts(second[len(sent):len(sent) + len(onward)], [s[2] for s in onward]))
             self.db.executemany("INSERT INTO meta VALUES (?, ?)",
                                 [("contract", chain.contract.address), ("block", str(chain.deploy_block))])
             return round(time.time() - started, 1)
@@ -237,6 +246,9 @@ class Service:
                 self.db.execute("ROLLBACK")
                 raise
             self.db.execute("COMMIT")
+            if lot == "L-042" and quantity >= 17:
+                serial, code = secret_codes[16]
+                (self.settings.secrets_dir / "story_labels.json").write_text(json.dumps({"serial": serial, "code": code}))
             return labels.pdf(lot, name, secret_codes, self.settings.base_url,
                               self._fingerprint(lot, ref, name, quantity, expiry, root))
 
