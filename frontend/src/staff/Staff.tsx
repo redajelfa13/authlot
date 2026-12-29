@@ -1,13 +1,15 @@
 import { Distributor } from './Distributor.tsx'
+import { Economy } from './Economy.tsx'
 import { Explorer } from './Explorer.tsx'
 import { Limits } from './Limits.tsx'
 import { Maker } from './Maker.tsx'
+import { Network } from './Network.tsx'
 import { Pharmacist } from './Pharmacist.tsx'
 import { Regulator } from './Regulator.tsx'
 
 export const TABS = {
   fabricant: 'Fabricant', distributeur: 'Distributeur', pharmacien: 'Pharmacien', regulateur: 'Régulateur',
-  explorateur: 'Explorateur', limites: 'Limites',
+  reseau: 'Réseau', explorateur: 'Explorateur', economie: 'Économie', limites: 'Limites',
 }
 export type Tab = keyof typeof TABS
 
@@ -27,7 +29,9 @@ export function Staff({ tab, onTab, onSeal }: { tab: Tab; onTab: (t: Tab) => voi
       {tab === 'distributeur' && <Distributor />}
       {tab === 'pharmacien' && <Pharmacist />}
       {tab === 'regulateur' && <Regulator onSeal={onSeal} />}
+      {tab === 'reseau' && <Network />}
       {tab === 'explorateur' && <Explorer />}
+      {tab === 'economie' && <Economy />}
       {tab === 'limites' && <Limits />}
     </div>
   )
