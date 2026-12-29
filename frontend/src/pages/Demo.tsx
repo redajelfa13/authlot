@@ -21,7 +21,8 @@ export function Demo() {
   const [run, setRun] = useState(0) // a reset starts every screen again
   const revealed = useRef<Record<string, string>>({})
   const phone = useRef<HTMLIFrameElement>(null)
-  const boxes = useData(() => get<DemoBox[]>('/api/demo/boxes'), [run], 0)
+  // read again regularly: registering L-042 on screen prints its boxes with new codes
+  const boxes = useData(() => get<DemoBox[]>('/api/demo/boxes'), [run])
   const lots = useData(() => get<Lot[]>('/api/lots'), [run])
   const action = useAction()
 
@@ -69,7 +70,7 @@ export function Demo() {
         {genuine && [['Boîte authentique', genuine, 'g'], ['Boîte copiée', copy, 'c']].map(([title, box, id]) => {
           const b = box as DemoBox
           return (
-            <BoxLabel key={`${id}-${run}`} title={title as string} lot={lotOf(b.serial)} serial={b.serial} code={b.code}
+            <BoxLabel key={`${id}-${run}-${b.code}`} title={title as string} lot={lotOf(b.serial)} serial={b.serial} code={b.code}
               selected={scan.id === id} onScan={() => open(id as string, b.serial, b.city)}
               onRevealed={(code) => { revealed.current[id as string] = code; if (scan.id === id) give() }} />
           )

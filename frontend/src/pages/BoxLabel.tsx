@@ -68,7 +68,7 @@ export function BoxLabel({ title, lot, serial, code, selected, onScan, onReveale
           <img src={`/api/box/${serial}/qr.svg`} alt="" width="92" height="92" />
         </button>
         <div className="text-sm leading-snug">
-          <p className="font-bold">{lot?.product ?? 'Produit inconnu'}</p>
+          <p className="font-bold">{lot?.product ?? 'Lot pas encore enregistré'}</p>
           <p>{serial}</p>
           <button className="btn mt-1" onClick={onScan}>Scanner</button>
         </div>
