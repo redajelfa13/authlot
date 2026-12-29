@@ -1,0 +1,100 @@
+# 4 QBFT validators. Run chain/init.sh once before `docker compose up`.
+name: authlot
+
+x-node: &node
+  image: hyperledger/besu:26.12.1@sha256:48f37aeb4881bb69394928ae383b3255d0a5026158a83af37469ba32ad6350e3
+  environment:
+    BESU_OPTS: -Xmx384m
+
+services:
+  fabricant:
+    <<: *node
+    command:
+      - --data-path=/data
+      - --genesis-file=/network/genesis.json
+      - --node-private-key-file=/network/node1/key
+      - --static-nodes-file=/network/static-nodes.json
+      - --discovery-enabled=false
+      - --nat-method=NONE
+      - --p2p-host=172.30.0.11
+      - --sync-mode=FULL
+      - --min-gas-price=0
+      - --rpc-http-enabled
+      - --rpc-http-api=ETH,NET,QBFT,WEB3
+    volumes:
+      - ./network:/network:ro
+      - data-fabricant:/data
+    ports: ["127.0.0.1:8545:8545"]
+    networks:
+      chain: { ipv4_address: 172.30.0.11 }
+  distributeur:
+    <<: *node
+    command:
+      - --data-path=/data
+      - --genesis-file=/network/genesis.json
+      - --node-private-key-file=/network/node2/key
+      - --static-nodes-file=/network/static-nodes.json
+      - --discovery-enabled=false
+      - --nat-method=NONE
+      - --p2p-host=172.30.0.12
+      - --sync-mode=FULL
+      - --min-gas-price=0
+      - --rpc-http-enabled
+      - --rpc-http-api=ETH,NET,QBFT,WEB3
+    volumes:
+      - ./network:/network:ro
+      - data-distributeur:/data
+    ports: ["127.0.0.1:8546:8545"]
+    networks:
+      chain: { ipv4_address: 172.30.0.12 }
+  pharmacies:
+    <<: *node
+    command:
+      - --data-path=/data
+      - --genesis-file=/network/genesis.json
+      - --node-private-key-file=/network/node3/key
+      - --static-nodes-file=/network/static-nodes.json
+      - --discovery-enabled=false
+      - --nat-method=NONE
+      - --p2p-host=172.30.0.13
+      - --sync-mode=FULL
+      - --min-gas-price=0
+      - --rpc-http-enabled
+      - --rpc-http-api=ETH,NET,QBFT,WEB3
+    volumes:
+      - ./network:/network:ro
+      - data-pharmacies:/data
+    ports: ["127.0.0.1:8547:8545"]
+    networks:
+      chain: { ipv4_address: 172.30.0.13 }
+  regulateur:
+    <<: *node
+    command:
+      - --data-path=/data
+      - --genesis-file=/network/genesis.json
+      - --node-private-key-file=/network/node4/key
+      - --static-nodes-file=/network/static-nodes.json
+      - --discovery-enabled=false
+      - --nat-method=NONE
+      - --p2p-host=172.30.0.14
+      - --sync-mode=FULL
+      - --min-gas-price=0
+      - --rpc-http-enabled
+      - --rpc-http-api=ETH,NET,QBFT,WEB3
+    volumes:
+      - ./network:/network:ro
+      - data-regulateur:/data
+    ports: ["127.0.0.1:8548:8545"]
+    networks:
+      chain: { ipv4_address: 172.30.0.14 }
+
+networks:
+  chain:
+    ipam:
+      config: [{ subnet: 172.30.0.0/24 }]
+
+volumes:
+  data-fabricant:
+  data-distributeur:
+  data-pharmacies:
+  data-regulateur:
