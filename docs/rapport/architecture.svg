@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1152 420" width="1152" height="420" role="img" aria-labelledby="t d" font-family="Archivo, 'Source Sans 3', sans-serif">
+<title id="t">Architecture d&#x27;AuthLot</title>
+<desc id="d">Le navigateur parle au serveur AuthLot, qui lit SQLite et écrit sur 4 nœuds Besu.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#465277"/></marker></defs>
+<rect width="1152" height="420" fill="#fff"/>
+<text x="32" y="40" font-size="22" font-weight="800" fill="#12235a" text-anchor="start">Architecture de la démonstration : tout tient sur un PC</text>
+<path d="M230 148 L348 148" fill="none" stroke="#465277" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="289" y="138" font-size="13" font-weight="400" fill="#465277" text-anchor="middle">HTTP local</text>
+<path d="M470 188 L470 260" fill="none" stroke="#465277" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M590 148 L708 148" fill="none" stroke="#465277" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="649" y="138" font-size="13" font-weight="400" fill="#465277" text-anchor="middle">JSON-RPC</text>
+<rect x="40" y="108" width="190" height="80" rx="6" fill="#fff" stroke="#12235a" stroke-width="1.5"/><text x="135.0" y="145.0" font-size="17" font-weight="700" fill="#12235a" text-anchor="middle">Navigateur</text><text x="135.0" y="167.0" font-size="13" font-weight="400" fill="#465277" text-anchor="middle">écrans métier et client</text>
+<rect x="350" y="108" width="240" height="80" rx="6" fill="#fff" stroke="#12235a" stroke-width="1.5"/><text x="470.0" y="145.0" font-size="17" font-weight="700" fill="#12235a" text-anchor="middle">Serveur AuthLot</text><text x="470.0" y="167.0" font-size="13" font-weight="400" fill="#465277" text-anchor="middle">FastAPI + interface React</text>
+<rect x="350" y="262" width="240" height="80" rx="6" fill="#f3f6fa" stroke="#12235a" stroke-width="1.5"/><text x="470.0" y="299.0" font-size="17" font-weight="700" fill="#12235a" text-anchor="middle">Base SQLite</text><text x="470.0" y="321.0" font-size="13" font-weight="400" fill="#465277" text-anchor="middle">fiches, preuves, scans</text>
+<rect x="710" y="70" width="410" height="290" rx="8" fill="#f3f6fa" stroke="#b8c1d1" stroke-width="1.5"/>
+<text x="915" y="98" font-size="15" font-weight="700" fill="#12235a" text-anchor="middle">4 nœuds Besu (QBFT), contrat AuthLot</text>
+<rect x="726" y="116" width="182" height="76" rx="6" fill="#fff" stroke="#12235a" stroke-width="1.5"/><text x="817.0" y="151.0" font-size="17" font-weight="700" fill="#12235a" text-anchor="middle">Fabricant</text><text x="817.0" y="173.0" font-size="13" font-weight="400" fill="#465277" text-anchor="middle">port 8545</text>
+<rect x="922" y="116" width="182" height="76" rx="6" fill="#fff" stroke="#12235a" stroke-width="1.5"/><text x="1013.0" y="151.0" font-size="17" font-weight="700" fill="#12235a" text-anchor="middle">Distributeur</text><text x="1013.0" y="173.0" font-size="13" font-weight="400" fill="#465277" text-anchor="middle">port 8546</text>
+<rect x="726" y="212" width="182" height="76" rx="6" fill="#fff" stroke="#12235a" stroke-width="1.5"/><text x="817.0" y="247.0" font-size="17" font-weight="700" fill="#12235a" text-anchor="middle">Pharmacies</text><text x="817.0" y="269.0" font-size="13" font-weight="400" fill="#465277" text-anchor="middle">port 8547</text>
+<rect x="922" y="212" width="182" height="76" rx="6" fill="#fff" stroke="#12235a" stroke-width="1.5"/><text x="1013.0" y="247.0" font-size="17" font-weight="700" fill="#12235a" text-anchor="middle">Régulateur (simulé)</text><text x="1013.0" y="269.0" font-size="13" font-weight="400" fill="#465277" text-anchor="middle">port 8548</text>
+<text x="915" y="332" font-size="14" font-weight="400" fill="#465277" text-anchor="middle">3 signatures sur 4 valident un bloc</text>
+<text x="32" y="392" font-size="14" font-weight="400" fill="#465277" text-anchor="start">Le serveur utilise un nœud à la fois et passe au suivant s&#x27;il ne répond plus. Dans la démonstration, il détient les clés de toutes les organisations.</text>
+</svg>

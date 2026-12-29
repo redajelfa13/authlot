@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1090 660" width="1090" height="660" role="img" aria-labelledby="t d" font-family="Archivo, 'Source Sans 3', sans-serif">
+<title id="t">Vérification d&#x27;une boîte</title>
+<desc id="d">Le QR montre un code connu ; le code secret déclenche l&#x27;activation unique de la boîte sur le registre.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#465277"/></marker></defs>
+<rect width="1090" height="660" fill="#fff"/>
+<text x="32" y="40" font-size="22" font-weight="800" fill="#12235a" text-anchor="start">Vérification d&#x27;une boîte</text>
+<line x1="110" y1="112" x2="110" y2="640" stroke="#b8c1d1" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="10" y="64" width="200" height="48" rx="6" fill="#fff" stroke="#12235a" stroke-width="1.5"/><text x="110.0" y="94.0" font-size="17" font-weight="700" fill="#12235a" text-anchor="middle">Client</text>
+<line x1="380" y1="112" x2="380" y2="640" stroke="#b8c1d1" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="280" y="64" width="200" height="48" rx="6" fill="#fff" stroke="#12235a" stroke-width="1.5"/><text x="380.0" y="94.0" font-size="17" font-weight="700" fill="#12235a" text-anchor="middle">Serveur AuthLot</text>
+<line x1="660" y1="112" x2="660" y2="640" stroke="#b8c1d1" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="560" y="64" width="200" height="48" rx="6" fill="#fff" stroke="#12235a" stroke-width="1.5"/><text x="660.0" y="94.0" font-size="17" font-weight="700" fill="#12235a" text-anchor="middle">Base SQLite</text>
+<line x1="940" y1="112" x2="940" y2="640" stroke="#b8c1d1" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="840" y="64" width="200" height="48" rx="6" fill="#fff" stroke="#12235a" stroke-width="1.5"/><text x="940.0" y="94.0" font-size="17" font-weight="700" fill="#12235a" text-anchor="middle">Contrat sur le registre</text>
+<path d="M110 160 L380 160" fill="none" stroke="#465277" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="245.0" y="152" font-size="14" font-weight="400" fill="#12235a" text-anchor="middle">numéro de série (QR)</text>
+<path d="M380 210 L660 210" fill="none" stroke="#465277" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="520.0" y="202" font-size="14" font-weight="400" fill="#12235a" text-anchor="middle">cherche la boîte et le lot</text>
+<path d="M380 260 L110 260" fill="none" stroke="#465277" stroke-width="1.5" marker-end="url(#a)" stroke-dasharray="6 4"/>
+<text x="245.0" y="252" font-size="14" font-weight="400" fill="#12235a" text-anchor="middle">« Code connu », rien n&#x27;est prouvé</text>
+<path d="M110 310 L380 310" fill="none" stroke="#465277" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="245.0" y="302" font-size="14" font-weight="400" fill="#12235a" text-anchor="middle">code secret gratté, ville (facultative)</text>
+<path d="M380 360 L660 360" fill="none" stroke="#465277" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="520.0" y="352" font-size="14" font-weight="400" fill="#12235a" text-anchor="middle">compare l&#x27;empreinte du code</text>
+<path d="M380 410 L940 410" fill="none" stroke="#465277" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="660.0" y="402" font-size="14" font-weight="400" fill="#12235a" text-anchor="middle">activateBox(lot, boîte, préimage, preuve)</text>
+<path d="M940 448 L976 448 L976 468 L942 468" fill="none" stroke="#465277" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="928" y="463" font-size="13" font-weight="400" fill="#12235a" text-anchor="end">lot valide, preuve juste, jamais activée, stock pharmacie</text>
+<path d="M940 510 L380 510" fill="none" stroke="#465277" stroke-width="1.5" marker-end="url(#a)" stroke-dasharray="6 4"/>
+<text x="660.0" y="502" font-size="14" font-weight="400" fill="#12235a" text-anchor="middle">BoxActivated, signé par au moins 3 nœuds sur 4</text>
+<path d="M380 560 L660 560" fill="none" stroke="#465277" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="520.0" y="552" font-size="14" font-weight="400" fill="#12235a" text-anchor="middle">enregistre le scan</text>
+<path d="M380 610 L110 610" fill="none" stroke="#465277" stroke-width="1.5" marker-end="url(#a)" stroke-dasharray="6 4"/>
+<text x="245.0" y="602" font-size="14" font-weight="700" fill="#0a6847" text-anchor="middle">« Authentique »</text>
+</svg>
