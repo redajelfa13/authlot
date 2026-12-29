@@ -15,6 +15,18 @@
 
 Memory: 281 to 337 MiB per node (`docker stats --no-stream`).
 
+## Slow recovery after a two-node halt (29 Dec, `chain/recovery-experiment.sh`)
+Besu docs: with more than a third of validators down, `requesttimeoutseconds` doubles at each
+round change. Restarting only the 2 stopped nodes:
+
+| Halt length | New block after |
+|---|---|
+| 15 s | 40 s |
+| 45 s | 136 s |
+| 120 s | 266 s |
+
+Recovery grows with the halt, as the docs describe. Restarting all 4 resets the timeouts.
+
 ## Next
 - Milestone 2 (API, labels, verification, alerts, tamper check, reset) starts only when Reda says so.
 
