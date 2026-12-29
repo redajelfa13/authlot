@@ -19,7 +19,7 @@ FRAMES = ROOT / "data" / "video-frames"
 OUT = ROOT / "video" / "authlot-demo.mp4"
 APP = "http://127.0.0.1:8000"
 LOCAL = Path.home() / ".cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell"
-PACE = float(os.environ.get("PACE", 1))  # multiplies every pause
+PACE = float(os.environ.get("PACE", 0.84))  # multiplies every pause
 
 OVERLAY = """
 () => {
@@ -158,7 +158,7 @@ def film(page):
     with page.expect_download():
         click(link, 2)
     wait(2)
-    show(page.get_by_role("cell", name="L-042", exact=True), 1)
+    show(page.get_by_role("cell", name="L-042", exact=True).first, 1)
     caption("Chaque lot a son sceau, dessiné à partir de son empreinte sur le registre.")
     wait(5)
     caption("Le fabricant expédie les 500 boîtes au distributeur.")
@@ -258,7 +258,7 @@ def film(page):
     caption("Authentique : le service continue avec 3 nœuds sur 4.")
     wait(7)
     click(page.get_by_role("button", name="Redémarrer le nœud Pharmacies"), 0.5)
-    expect(page.get_by_test_id("network-summary")).to_contain_text("4 nœuds sur 4")
+    expect(page.get_by_test_id("network-summary")).to_contain_text("4 nœuds sur 4", timeout=60_000)
     caption("Le nœud redémarre et rattrape les blocs.")
     wait(6)
     caption("")
