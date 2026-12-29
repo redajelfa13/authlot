@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 
 from eth_utils import keccak
 from web3.exceptions import ContractCustomError, TimeExhausted
+from web3.logs import DISCARD
 
 from . import alerts, codes, db as database, labels
 from .chain import Chain, Halted
@@ -107,8 +108,9 @@ class Service:
         if not compose:
             return
         run = lambda verb: subprocess.run(["docker", "compose", "-f", str(compose), verb], check=True, capture_output=True)
+        halted = self.chain.halted()  # read before starting: a halt needs a restart of all four
         run("start")
-        if self._wait_for_blocks(8):
+        if not halted and self._wait_for_blocks(8):
             return
         run("restart")  # after a halt, only a restart of all four resets the round timeouts
 
@@ -137,35 +139,48 @@ class Service:
             chain.deploy()
             c = chain.contract.functions
             address = {org: a.address for org, a in chain.accounts.items()}
-            roles = {"fabricant2": c.MANUFACTURER_ROLE().call(), "pharmacie2": c.PHARMACY_ROLE().call()}
-            chain.send_many([(voter, c.approveMember(address[org], role))
-                             for org, role in roles.items()
-                             for voter in ("fabricant", "distributeur", "pharmacie")])
 
             self.db.execute("BEGIN")
             for table in database.TABLES:
                 self.db.execute(f"DELETE FROM {table}")
             self.db.executemany("INSERT INTO accounts VALUES (?, ?, ?, ?)", ORGANISATIONS)
-            registrations = []
+            registrations = {}
             for lot, maker, ref, name, quantity, expiry in DEMO_LOTS:
-                registrations.append(
-                    (maker, self._store_lot(lot, maker, ref, name, quantity, expiry, seed[lot]["boxes"], seed[lot]["root"])))
+                registrations[lot] = (
+                    maker, self._store_lot(lot, maker, ref, name, quantity, expiry, seed[lot]["boxes"], seed[lot]["root"]))
             self.db.execute("COMMIT")
-            chain.send_many(registrations)
 
-            def ship(moves):
-                receipts = chain.send_many([(src, c.ship(b32(lot), address[to], qty)) for lot, src, to, qty in moves])
-                ids = [chain.contract.events.Shipped().process_receipt(r)[0].args.shipmentId for r in receipts]
-                return [(to, c.accept(i)) for i, (_, _, to, _) in zip(ids, moves)]
+            def ship(lot, src, to, quantity):
+                return src, c.ship(b32(lot), address[to], quantity)
 
-            accepts = ship([("L-042", "fabricant", "distributeur", 500), ("L-043", "fabricant", "distributeur", 200),
-                            ("L-031", "fabricant", "pharmacie", 40)])
-            chain.send_many(accepts)
-            waiting = ship([("L-017", "fabricant2", "distributeur", 120)])  # stays in transit on purpose
-            assert waiting
-            chain.send_many(ship([("L-042", "distributeur", "pharmacie", 100),
-                                  ("L-043", "distributeur", "pharmacie2", 60)]))
-            chain.send_many([("fabricant", c.recallLot(b32("L-031"), "Conservateur non conforme (donnée de démo)"))])
+            def accepts(receipts, receivers):
+                ids = [chain.contract.events.Shipped().process_receipt(r, errors=DISCARD)[0].args.shipmentId
+                       for r in receipts]
+                return [(to, c.accept(i)) for i, to in zip(ids, receivers)]
+
+            # Each batch below is one block. Order inside a block is only guaranteed for one sender,
+            # so a batch never depends on another organisation's transaction in the same batch.
+            roles = {"fabricant2": c.MANUFACTURER_ROLE().call(), "pharmacie2": c.PHARMACY_ROLE().call()}
+            chain.send_many(
+                [(voter, c.approveMember(address[org], role))
+                 for org, role in roles.items() for voter in ("fabricant", "distributeur", "pharmacie")]
+                + [call for call in registrations.values() if call[0] == "fabricant"])
+
+            first = chain.send_many([
+                registrations["L-017"],
+                ship("L-042", "fabricant", "distributeur", 500),
+                ship("L-043", "fabricant", "distributeur", 200),
+                ship("L-031", "fabricant", "pharmacie", 40),
+            ])[1:]
+
+            recall = c.recallLot(b32("L-031"), "Conservateur non conforme (donnée de démo)")
+            second = chain.send_many(
+                accepts(first, ["distributeur", "distributeur", "pharmacie"])
+                + [ship("L-042", "distributeur", "pharmacie", 100), ship("L-043", "distributeur", "pharmacie2", 60),
+                   ship("L-017", "fabricant2", "distributeur", 120),  # stays in transit on purpose
+                   ("fabricant", recall)])
+
+            chain.send_many(accepts(second[3:5], ["pharmacie", "pharmacie2"]))
             self.db.executemany("INSERT INTO meta VALUES (?, ?)",
                                 [("contract", chain.contract.address), ("block", str(chain.deploy_block))])
             return round(time.time() - started, 1)
