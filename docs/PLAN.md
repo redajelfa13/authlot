@@ -23,7 +23,7 @@ The QR codes hold a `localhost` URL, so scanning means clicking the label or typ
 |---|---|---|
 | Chain | Besu, QBFT, 2 s blocks, zero gas price | 26.12.1 |
 | Contract | Solidity, OpenZeppelin `AccessControl` and `MerkleProof` | contracts 5.6.1 |
-| Contract tests | Foundry, run from its Docker image | v1.11.0 |
+| Contract tests | Foundry, run from its Docker image, solc 0.8.39 | v1.11.0 |
 | Merkle tree in Python | `multiproof`, a port of OpenZeppelin's tree | 0.1.10 |
 | API | FastAPI, web3.py, SQLite, pytest | 0.170.2, 8.0.0, 9.2.0 |
 | Labels | `segno` (QR) and `reportlab` (PDF) | 1.6.6, 5.2.0 |
@@ -80,7 +80,7 @@ If we are late, we cut in the order given in brief section 11.
 
 | Risk | Effect | Answer |
 |---|---|---|
-| Besu recovers slowly after 2 nodes were stopped | demo stalls | keep the halt short; restart all 4 validators (the Besu docs' advice); measure on 30 Dec |
+| Besu recovers slowly after 2 nodes were stopped (measured: still halted after 120 s; 24 s when all 4 restart) | demo stalls, and reset may miss its 30 s target | the demo restarts all 4 validators; time the reset in milestone 2 |
 | 11 GB free disk (96% used) | images or test browsers fail to download | download on 30 Dec; free space if it runs short |
 | 7 GB RAM free, 4 Java nodes | slow demo | cap each node's heap; record memory used |
 | Solidity compiler targets a newer fork than Besu runs | deployment fails | pin the EVM version and the genesis milestone together |

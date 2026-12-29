@@ -10,7 +10,30 @@ All companies, brands and people in the demo are invented. The regulator is simu
 
 ## Status
 
-Planning is done. Milestone 1 (the 4-node network and the contract) is in progress.
+Milestone 1 is done: the 4-node network and the contract. There is no API or interface yet.
+
+## Run it
+
+You need Linux, Docker with Compose, `git` and `curl`. The first command needs internet once.
+
+```bash
+./scripts/setup.sh                          # images, contract libraries, compiler
+./chain/init.sh                             # validator keys and genesis, kept on your PC
+docker compose -f chain/docker-compose.yml up -d
+./chain/prove.sh                            # stops and restarts nodes, about 5 minutes
+./scripts/test-contracts.sh                 # 22 contract tests, no network
+./scripts/smoke-deploy.sh                   # deploys the contract on the running chain
+docker compose -f chain/docker-compose.yml stop
+```
+
+The 4 nodes are Fabricant (port 8545), Distributeur (8546), Pharmacies (8547) and
+Régulateur, which is simulated (8548). All ports listen on `127.0.0.1` only.
+
+If 2 nodes were stopped, restart all 4 (`docker compose -f chain/docker-compose.yml restart`).
+Starting only the 2 stopped nodes left the chain halted for over 120 seconds in our test.
+
+The contract tests read proofs from `contracts/test/fixture.json`. To rebuild that file,
+install `requirements.txt` in a virtual environment and run `contracts/test/make_fixture.py`.
 
 - [Brief](docs/BRIEF.md)
 - [Build plan](docs/PLAN.md)
