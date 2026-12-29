@@ -27,3 +27,5 @@ labels/
 *.mp4
 *.webm
 *.mkv
+# runtime data
+data/
