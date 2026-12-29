@@ -79,6 +79,7 @@ class Service:
         # shortcut: one lock for every request. Fine for one screen; queue per account for real traffic.
         self.lock = threading.RLock()
         self.block_times = {}
+        self.answers = {}  # (serial, request id) -> answer, the last 100
 
     def start(self):
         self._wait_for_blocks(60)  # nodes started a moment ago don't answer yet
@@ -171,6 +172,7 @@ class Service:
             c = chain.contract.functions
             address = {org: a.address for org, a in chain.accounts.items()}
 
+            self.answers.clear()
             self.db.execute("BEGIN")
             for table in database.TABLES:
                 self.db.execute(f"DELETE FROM {table}")
@@ -401,8 +403,11 @@ class Service:
         _, lot = self._box(serial)
         return self._answer(self._status_without_code(lot) or "code_connu", lot)
 
-    def verify(self, serial, code, city):
+    def verify(self, serial, code, city, request_id=None):
         with self.lock:
+            # a browser that lost the answer asks again: give the same one, don't count a second scan
+            if (serial, request_id) in self.answers:
+                return self.answers[serial, request_id]
             at = self.clock()
             box, lot = self._box(serial)
             answer = self._verify(serial, code, at, box, lot)
@@ -411,6 +416,10 @@ class Service:
                                 (serial, at, city, answer["status"]))
                 if box:
                     alerts.after_scan(self.db, serial, at, city)
+            if request_id and answer["status"] != "indisponible":
+                self.answers[serial, request_id] = answer
+                while len(self.answers) > 100:
+                    del self.answers[next(iter(self.answers))]
             return answer
 
     def _wrong_attempts(self, serial, at):

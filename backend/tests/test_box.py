@@ -148,3 +148,13 @@ def test_scan_city_is_from_a_fixed_list(api, genuine):
 
 def test_foreign_host_header_is_refused(api):
     assert api.get("/api/lots", headers={"host": "evil.example"}).status_code == 400
+
+
+def test_a_repeated_request_gets_the_same_answer_not_already_used(api, genuine):
+    body = {"code": genuine["code"], "city": "Fès", "request_id": "3f1c9a52-7b1e-4a7e-9a0d-2c6b5e8d4f10"}
+    url = f"/api/box/{genuine['serial']}/verify"
+    first = api.post(url, json=body).json()
+    assert first["status"] == "authentique"
+    assert api.post(url, json=body).json() == first  # the browser lost the answer and asked again
+    assert rules(api) == set()
+    assert scan(api, genuine["serial"], genuine["code"], "Agadir").json()["status"] == "deja_utilise"

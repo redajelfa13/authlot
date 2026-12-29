@@ -57,6 +57,7 @@ class Check(Actor):
 class Code(BaseModel):
     code: str = Field(min_length=1, max_length=32)
     city: City | None = None
+    request_id: str | None = Field(None, pattern=r"^[0-9a-f-]{36}$")  # the same for every retry of one scan
 
 
 class Empty(BaseModel):
@@ -105,7 +106,7 @@ def create_app(settings: Settings | None = None, clock=time.time) -> FastAPI:
 
     @app.post("/api/box/{serial}/verify")
     def verify(serial: Serial, body: Code, response: Response):
-        answer = service.verify(serial, body.code, body.city)
+        answer = service.verify(serial, body.code, body.city, body.request_id)
         response.status_code = {"bloque": 429, "indisponible": 503}.get(answer["status"], 200)
         return answer
 

@@ -21,13 +21,21 @@ export type Integrity = {
 }
 export type DemoBox = { kind: 'authentique' | 'copie' | 'non_distribue'; serial: string; code: string; city: string }
 
+// Browsers drop requests in flight when Docker adds or removes a node's network interface.
+// Only requests that are safe to repeat are tried again.
+const REPEATABLE = /^\/api\/(demo\/(reset|tamper)|network\/\w+\/(stop|start)|box\/[^/]+\/verify|pharmacy\/check)$/
+
 async function request(path: string, body?: unknown): Promise<Response> {
-  try {
-    return await fetch(path, body === undefined ? undefined : {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-    })
-  } catch {
-    throw new Error('Le serveur AuthLot ne répond pas.')
+  const tries = body === undefined || REPEATABLE.test(path) ? 4 : 1
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fetch(path, body === undefined ? undefined : {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      })
+    } catch {
+      if (attempt >= tries) throw new Error('Le serveur AuthLot ne répond pas.')
+      await new Promise((done) => setTimeout(done, 1000))
+    }
   }
 }
 
@@ -48,7 +56,7 @@ export async function post<T = object>(path: string, body: unknown): Promise<T> 
 
 /** A verification has a result to show even when it is refused (429) or cannot be recorded (503). */
 export async function verify(serial: string, code: string, city: string | null): Promise<Answer> {
-  const response = await request(`/api/box/${serial}/verify`, { code, city })
+  const response = await request(`/api/box/${serial}/verify`, { code, city, request_id: crypto.randomUUID() })
   return [200, 429, 503].includes(response.status) ? response.json() : fail(response)
 }
 
