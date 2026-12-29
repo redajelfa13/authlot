@@ -92,7 +92,9 @@ class Service:
     def _seed(self):
         """Codes are generated once, so a reset keeps the printed labels valid."""
         seed_path = self.settings.secrets_dir / "demo_seed.json"
-        if not seed_path.exists():
+        labels_path = self.settings.secrets_dir / "demo_labels.json"
+        # codes are only ever in this file: if a box the demo needs is missing from it, print everything again
+        if not seed_path.exists() or '"autre"' not in labels_path.read_text():
             seed, demo_labels = {}, []
             for lot, _, _, name, quantity, _ in DEMO_LOTS:
                 rows, secret_codes, root = codes.make_boxes(lot, quantity)
@@ -108,10 +110,13 @@ class Service:
                         {"kind": "authentique", "serial": serial, "code": code, "city": "Fès"},
                         {"kind": "copie", "serial": serial, "code": code, "city": "Agadir"},
                     ]
+                if lot == "L-043":
+                    serial, code = secret_codes[0]
+                    other = {"kind": "autre", "serial": serial, "code": code, "city": "Fès"}
                 if lot == "L-017":
                     serial, code = secret_codes[0]
                     demo_labels.append({"kind": "non_distribue", "serial": serial, "code": code, "city": "Rabat"})
-            (self.settings.secrets_dir / "demo_labels.json").write_text(json.dumps(demo_labels, indent=1))
+            labels_path.write_text(json.dumps(demo_labels + [other], indent=1))
             seed_path.write_text(json.dumps(seed))
         return json.loads(seed_path.read_text())
 

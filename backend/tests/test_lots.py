@@ -89,3 +89,11 @@ def test_editing_the_name_or_the_maker_is_detected_too(api, change, field):
     body = api.get("/api/lots/L-042/integrity").json()
     assert not body["ok"] and body["db_hash"] != body["chain_hash"]
     assert [d["field"] for d in body["differences"]] == [field]
+
+
+def test_a_box_of_another_lot_is_ready_for_after_the_recall(api):
+    """The demo recalls L-042, then stops a node: another box must still be there to verify."""
+    other = api.get("/api/demo/boxes").json()[3]
+    assert other["kind"] == "autre" and other["serial"] == "L043-0001"
+    assert api.post("/api/lots/L-042/recall", json={"as": "fabricant", "reason": "Essai"}).status_code == 200
+    assert scan(api, other["serial"], other["code"]).json()["status"] == "authentique"

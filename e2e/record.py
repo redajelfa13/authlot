@@ -67,19 +67,11 @@ def main():
 
 
 def prepare(page):
-    """Off camera: the story starts without L-042, plus a second lot to check while a node is down."""
+    """Off camera: the story starts without L-042, with every screen loaded."""
     api = page.request
     assert api.post(f"{APP}/api/demo/reset", data={"story": True}, timeout=120_000).ok
-    pdf = api.post(f"{APP}/api/lots", data={"as": "fabricant", "lot": "L-100", "product_ref": "AFTERSUN",
-                                           "product_name": "Solvéane Lait après-soleil", "quantity": 3,
-                                           "expiry": "2028-01-31"}).body()
-    page.spare_code = re.search(rb"\(([2-9A-HJKMNP-Z]{4} [2-9A-HJKMNP-Z]{4} [2-9A-HJKMNP-Z]{4})\)", pdf)[1].decode()
-    for sender, to in (("fabricant", "distributeur"), ("distributeur", "pharmacie")):
-        assert api.post(f"{APP}/api/shipments", data={"as": sender, "lot": "L-100", "to": to, "quantity": 3}).ok
-        waiting = [s for s in api.get(f"{APP}/api/shipments").json() if s["lot"] == "L-100" and not s["accepted"]]
-        assert api.post(f"{APP}/api/shipments/{waiting[0]['id']}/accept", data={"as": to}).ok
     page.goto(f"{APP}/demo")
-    expect(page.get_by_role("cell", name="L-100", exact=True)).to_be_visible()
+    expect(page.get_by_role("article", name="Boîte authentique")).to_be_visible()
     page.evaluate("document.fonts.ready")
     page.evaluate(OVERLAY)
 
@@ -254,14 +246,13 @@ def film(page):
     expect(page.get_by_test_id("network-summary")).to_contain_text("3 nœuds sur 4")
     caption("Un nœud est arrêté. Les trois autres continuent de valider des blocs.")
     wait(9)
-    show(genuine, 0.2)
     caption("Une boîte d’un autre lot est vérifiée pendant que le nœud est arrêté.")
-    page.evaluate("document.querySelector('iframe').src = '/b/L100-0001?ville=F%C3%A8s'")
+    wait(5)  # the browser settles after the node's network interface goes
+    click(page.get_by_text("Autres boîtes à essayer"), 0.8)
+    click(page.get_by_role("button", name=re.compile("D’un autre lot")), 0.5)
     status("code_connu")
     wait(2)
-    field = phone.locator("#code")
-    click(field, 0.2)
-    field.press_sequentially(page.spare_code, delay=90 * PACE)
+    click(phone.get_by_role("button", name="Recopier le code gratté (démo)"), 1)
     click(phone.get_by_role("button", name="Vérifier le code"), 0.2)
     status("authentique")
     caption("Authentique : le service continue avec 3 nœuds sur 4.")

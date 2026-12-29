@@ -7,6 +7,7 @@ import { BoxLabel } from './BoxLabel.tsx'
 import { SealScreen } from './SealScreen.tsx'
 
 const OTHERS = [
+  ['D’un autre lot, à vérifier', 'L043-0001'],
   ['Jamais arrivée en pharmacie', 'L017-0001'],
   ['Périmée', 'L009-0001'],
   ['Inconnue du registre', 'L042-9999'],
@@ -37,7 +38,7 @@ export function Demo() {
   const open = (id: string, serial: string, city?: string) =>
     setScan({ url: `/b/${serial}${city ? `?ville=${encodeURIComponent(city)}` : ''}`, key: scan.key + 1, id })
   const lotOf = (serial: string) => lots.data?.find((l) => serial.startsWith(l.lot.replace('-', '') + '-'))
-  const [genuine, copy, unsold] = boxes.data ?? []
+  const [genuine, copy] = boxes.data ?? []
 
   const tamper = () => action.run(async () => { await post('/api/demo/tamper', {}); setSealOf('L-042') },
     'La base de données a été modifiée directement, sans passer par le registre.')
@@ -79,7 +80,8 @@ export function Demo() {
             {OTHERS.map(([label, serial]) => (
               <li key={serial}>
                 <button className="btn w-full text-left" onClick={() => {
-                  if (unsold?.serial === serial) revealed.current[serial] = unsold.code
+                  const box = boxes.data?.find((b) => b.serial === serial)
+                  if (box) revealed.current[serial] = box.code
                   open(serial, serial)
                 }}>{label} <span className="font-normal">({serial})</span></button>
               </li>

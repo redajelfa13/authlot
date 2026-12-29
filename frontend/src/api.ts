@@ -19,7 +19,7 @@ export type Integrity = {
   ok: boolean; db_hash: string; chain_hash: string
   differences: { field: string; db: string | number; chain: string | number }[]
 }
-export type DemoBox = { kind: 'authentique' | 'copie' | 'non_distribue'; serial: string; code: string; city: string }
+export type DemoBox = { kind: 'authentique' | 'copie' | 'non_distribue' | 'autre'; serial: string; code: string; city: string }
 
 // Browsers drop requests in flight when Docker adds or removes a node's network interface.
 // Only requests that are safe to repeat are tried again.

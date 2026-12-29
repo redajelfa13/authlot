@@ -24,7 +24,7 @@ def test_the_story_can_start_from_an_unregistered_lot(api):
     pdf = api.post("/api/lots", json={"as": "fabricant", "lot": "L-042", "product_ref": "SUN-50",
                                       "product_name": "Solvéane Solaire SPF 50", "quantity": 30,
                                       "expiry": "2028-06-30"}).content
-    genuine, copy, unsold = api.get("/api/demo/boxes").json()
+    genuine, copy, unsold, _ = api.get("/api/demo/boxes").json()
     assert genuine["serial"] == "L042-0017" and genuine["code"] == codes_in(pdf)[16] == copy["code"]
     assert unsold == printed_before[2]
 
