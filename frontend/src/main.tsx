@@ -18,7 +18,7 @@ function App() {
   if (first === 'demo') return <Demo />
   if (first in TABS) {
     return (
-      <main className="mx-auto max-w-6xl px-6 pb-10">
+      <main className="page mx-auto max-w-6xl px-6 pb-10">
         <a href="/" className="mt-3 inline-block font-extrabold">AuthLot</a>
         {sealOf ? <SealScreen lot={sealOf} onClose={() => setSealOf(undefined)} />
           : <Staff tab={first as Tab} onSeal={setSealOf}
@@ -28,5 +28,14 @@ function App() {
   }
   return <Home />
 }
+
+// on a phone the table headings are hidden, so each cell carries its column's name (see styles.css)
+new MutationObserver(() => {
+  for (const table of document.querySelectorAll('.staff table')) {
+    const names = [...table.querySelectorAll('thead th')].map((th) => th.textContent ?? '')
+    for (const row of table.querySelectorAll<HTMLTableRowElement>('tbody tr'))
+      [...row.cells].forEach((cell, i) => { cell.dataset.label = names[i] })
+  }
+}).observe(document.getElementById('root')!, { childList: true, subtree: true })
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)

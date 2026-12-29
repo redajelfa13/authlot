@@ -19,3 +19,9 @@
   .demo-view { flex-wrap: wrap; height: auto; overflow: visible; }
   .demo-view > .phone-column { width: 100%; padding-block: 16px; }
 }
+@media (max-width: 700px) {
+  .demo-view { flex-direction: column; flex-wrap: nowrap; }
+  .demo-view > .boxes-column { width: 100%; border-left: 0; align-items: center; }
+  .demo-view > div:first-child { padding-inline: 12px; }
+  .phone { zoom: 0.86; }
+}

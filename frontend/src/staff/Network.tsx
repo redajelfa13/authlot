@@ -19,7 +19,7 @@ export function Network() {
       <Loading data={data} error={error} />
       {data && (
         <>
-          <p className="mt-3 text-xl font-bold" data-testid="network-summary" role="status">
+          <p className="mt-3 text-xl font-bold [&_.status]:whitespace-normal" data-testid="network-summary" role="status">
             {up! >= 3 && age < 30
               ? <Badge tone="ok">{up} nœuds sur 4 : le service continue</Badge>
               : <Badge tone="stop">{up} nœuds sur 4 : plus de nouveaux blocs</Badge>}

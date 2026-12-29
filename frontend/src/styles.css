@@ -37,3 +37,20 @@ body { color: var(--color-ink); background: #fff; font-variant-numeric: tabular-
   .error { @apply my-3 border-2 border-stop px-3 py-2 font-semibold text-stop; }
   .notice { @apply my-3 border-2 border-ink px-3 py-2 font-semibold; }
 }
+
+/* phones: each table row becomes a block, every value next to the name of its column */
+@media (max-width: 700px) {
+  .staff table, .staff tbody, .staff tr, .staff td { display: block; }
+  .staff thead { display: none; }
+  .staff tr { border-bottom: 2px solid var(--color-silver); padding-block: 8px; }
+  .staff td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 3px 0; text-align: right; }
+  .staff td::before { content: attr(data-label); font-size: 0.875rem; font-weight: 600; color: var(--color-ink-soft); text-align: left; }
+  .staff td[aria-hidden], .staff td:empty { display: none; }
+  .staff input, .staff select { max-width: 100%; }
+  .staff h1 { overflow-wrap: anywhere; }
+  .home h1 { font-size: 2.2rem !important; }
+  .home form { flex-wrap: wrap; }
+}
+
+/* a wide projector: the single-column pages grow instead of leaving empty sides */
+@media (min-width: 1700px) { .page, .home { zoom: 1.3; } .home { min-height: 76vh !important; } }

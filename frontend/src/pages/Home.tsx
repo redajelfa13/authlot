@@ -11,10 +11,10 @@ export function Home() {
     if (serial.trim()) location.assign(`/b/${serial.trim().toUpperCase()}`)
   }
   return (
-    <main className="staff mx-auto grid min-h-screen max-w-5xl items-center gap-10 p-8 md:grid-cols-[1.4fr_1fr]">
+    <main className="home staff mx-auto grid min-h-screen max-w-5xl items-center gap-10 p-8 md:grid-cols-[1.4fr_1fr]">
       <div>
         <p className="text-lg font-extrabold">AuthLot</p>
-        <h1 className="!text-5xl">Cette boîte est-elle authentique ?</h1>
+        <h1 className="!text-5xl">Cette boîte est‑elle authentique ?</h1>
         <p className="mt-4 max-w-prose text-lg">
           Fabricants, distributeurs et pharmacies tiennent un registre commun, sur une chaîne de blocs qu’aucun d’eux ne contrôle seul.
           Chaque boîte porte un code QR visible et un code secret sous une zone à gratter.
