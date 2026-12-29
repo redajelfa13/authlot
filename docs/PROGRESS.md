@@ -40,10 +40,8 @@ Recovery grows with the halt, as the docs describe. Restarting all 4 resets the 
 | 2 nodes stopped (not in the live demo) | 45.5 s |
 
 ## Not finished
-- No network screen and no economy page (milestone 4).
-- No endpoint yet for node status or for stopping one node from the app.
-- No `check.sh`. No threat model, diagrams, demo script or video.
-- A fresh clone was not retested after `setup.sh` gained the Python install.
+- The contract cannot remove a member or change a key (see the threat model).
+- A fresh clone was tested for `setup.sh` and the unit tests, not for starting a second network.
 
 ## Milestone 3, design step (29 Dec)
 - Tokens (`docs/design/TOKENS.md`), seal drawing (`frontend/src/rosette.js`, 5 tests).
@@ -59,9 +57,21 @@ Recovery grows with the halt, as the docs describe. Restarting all 4 resets the 
   when Docker adds or removes a container's network interface, which may be the cause.
   For the live demo, wait a few seconds after stopping a node.
 
+## Milestone 4, video and deliverables (29 Dec, alone)
+- Network screen (live nodes, block signers, stop one node only) and economy page (tested).
+- The app now detects an edited product name or maker, not only the lot numbers.
+- Explained the old Firefox failure: the browser drops requests when a node's network interface
+  changes (`NS_ERROR_ABORT`). The interface now retries the safe ones.
+- Demo video: `./e2e/record.sh` writes `video/authlot-demo.mp4` (1920x1080, 3 min 43). Not in git.
+- Report material: `docs/rapport/`, `docs/DEMO.md`, `docs/QUESTIONS_JURY.md`, `docs/THREAT_MODEL.md`.
+- Measured numbers: `docs/rapport/FACTS.md`.
+- Last runs: 44 API, 32 contract, 11 frontend and 10 browser tests (Chromium) pass.
+- Over the brief's 30 s target: reset after two stopped nodes (45.4 s). Not part of the live demo.
+
 ## Next
-- Milestone 4: network screen with node stop and start buttons, economy page. Wait for Reda.
-- The darija text is à relire (`docs/DARIJA.md`).
+- Reda: watch the video, read `docs/DECISIONS.md`, have the darija reread (`docs/DARIJA.md`).
+- Delete `data/clone-check` (left by the fresh-clone test).
+- Rehearse `docs/DEMO.md` with the Wi-Fi off: `./e2e/run.sh` works offline, not tried with Wi-Fi off.
 
 ## Notes
 - The app's "bring nodes back" and reset must restart all 4 validators.

@@ -10,8 +10,8 @@ All companies, brands and people in the demo are invented. The regulator is simu
 
 ## Status
 
-Milestones 1 to 3 are done: the 4-node network, the contract, the API and the interface.
-The network screen and the economy page come in milestone 4.
+Milestones 1 to 4 are done: the 4-node network, the contract, the API and the interface,
+including the network screen and the economy page.
 
 After `./start.sh`, open <http://127.0.0.1:8000/demo>. The staff screens are on the left, two
 boxes to scan are in the middle and the customer's phone is on the right.
@@ -44,11 +44,12 @@ to `labels/`. Git ignores both folders.
 
 ```bash
 ./scripts/test-contracts.sh                       # 32 contract tests, no network
-.venv/bin/pytest                                  # 34 API tests on a throwaway local chain
+.venv/bin/pytest                                  # 44 API tests on a throwaway local chain
 AUTHLOT_TEST_RPC=http://127.0.0.1:8545 .venv/bin/pytest   # the same on the 4 Besu nodes
 ./chain/prove.sh                                  # stops and restarts nodes
-./e2e/run.sh                                      # the demo story in a browser, about 6 minutes
-(cd frontend && npm test)                         # 5 tests of the seal drawing
+./e2e/run.sh                                      # the demo story in a browser, about 9 minutes
+./e2e/record.sh                                   # films video/authlot-demo.mp4, about 5 minutes
+(cd frontend && npm test)                         # 11 tests: seal drawing and economy
 ```
 
 The 4 nodes are Fabricant (port 8545), Distributeur (8546), Pharmacies (8547) and
@@ -66,6 +67,8 @@ run `.venv/bin/python contracts/test/make_fixture.py`.
 
 - [Brief](docs/BRIEF.md)
 - [Screenshots](docs/screens/)
+- [Demo script](docs/DEMO.md), [jury questions](docs/QUESTIONS_JURY.md), [threat model](docs/THREAT_MODEL.md)
+- [Report material](docs/rapport/), [decisions](docs/DECISIONS.md)
 - [Darija text, à relire](docs/DARIJA.md)
 - [Build plan](docs/PLAN.md)
 - [Progress](docs/PROGRESS.md)
