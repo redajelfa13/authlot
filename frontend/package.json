@@ -1,0 +1,14 @@
+{
+  "name": "authlot-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test src/"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "6.0.1",
+    "@fontsource/noto-naskh-arabic": "6.0.0",
+    "@fontsource/source-sans-3": "6.0.1",
+    "@fontsource/spectral": "6.0.1"
+  }
+}
