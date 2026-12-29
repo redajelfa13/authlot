@@ -168,6 +168,8 @@ def test_the_demo_story(browser):
     expect(phone(page).locator(".foil.closing")).to_be_visible()
     assert phone(page).locator(".seal-ring").evaluate("e => getComputedStyle(e).boxShadow") == "none"
     big_word(phone(page).locator("main h1"), 40)
+    # the pharmacist's check, still on screen, follows what the customer just did
+    expect(page.get_by_test_id("check-result")).to_contain_text("Déjà vérifiée par un client", timeout=15_000)
     shot(page, "06-client-authentique")
 
     # step 5: the copy, in Agadir (keyboard alternative to scratching)
@@ -339,6 +341,17 @@ def test_halted_network_is_said_plainly(browser):
     started = time.time()
     assert page.request.post(f"{APP}/api/demo/reset", data={}, timeout=180_000).ok
     print(f"\nreset with two nodes stopped: {time.time() - started:.1f} s")
+
+
+def test_the_explorer_lists_a_lot_registered_elsewhere(browser):
+    page = open_page(browser)
+    assert page.request.post(f"{APP}/api/demo/reset", data={}, timeout=120_000).ok
+    page.goto(f"{APP}/explorateur")
+    expect(page.locator("option", has_text="L-042")).to_have_count(1)
+    assert page.request.post(f"{APP}/api/lots", data={
+        "as": "fabricant", "lot": "L-300", "product_name": "Solvéane Lait après-soleil", "product_ref": "AFTERSUN",
+        "quantity": 1, "expiry": "2028-01-31"}).ok
+    expect(page.locator("option", has_text="L-300")).to_have_count(1, timeout=15_000)
 
 
 SCREENS = ["", "fabricant", "distributeur", "pharmacien", "regulateur", "reseau", "explorateur", "economie",

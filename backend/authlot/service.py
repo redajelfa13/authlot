@@ -487,18 +487,29 @@ class Service:
             f"{f' à {city}' if city else ''}. Une copie de l'étiquette est probable.")
         return self._answer("deja_utilise", lot, first_activation={"date": date, "city": city})
 
+    @locked
+    def pharmacy_look(self, org, serial):
+        """What the pharmacist sees about a box. Records nothing: their screen rereads it."""
+        box, lot = self._box(serial)
+        if not box:
+            return self._answer("inconnu")
+        address = self.chain.accounts[org].address
+        # pharmacies cannot ship, so a non-zero balance means "has received this lot"
+        received = self.chain.contract.functions.balanceOf(b32(box["lot"]), address).call() > 0
+        activated = self.chain.contract.functions.activatedAt(b32(box["lot"]), b32(serial)).call() > 0
+        status = self._status_without_code(lot) or "code_connu"
+        return self._answer(status, lot, lot_received=received, activated=activated)
+
     def pharmacy_check(self, org, serial):
         """The pharmacist looks a box up. It does not use the box."""
         with self.lock:
             at = self.clock()
-            box, lot = self._box(serial)
+            answer = self.pharmacy_look(org, serial)
+            box, _ = self._box(serial)
             if not box:
-                return self._answer("inconnu")
+                return answer
             address = self.chain.accounts[org].address
-            # pharmacies cannot ship, so a non-zero balance means "has received this lot"
-            received = self.chain.contract.functions.balanceOf(b32(box["lot"]), address).call() > 0
-            activated = self.chain.contract.functions.activatedAt(b32(box["lot"]), b32(serial)).call() > 0
-            status = self._status_without_code(lot) or "code_connu"
+            status, received = answer["status"], answer["lot_received"]
             self.db.execute("INSERT INTO scans (serial, at, kind, city, result) VALUES (?, ?, 'pharmacie', NULL, ?)",
                             (serial, at, status))
             if not received:
@@ -507,7 +518,7 @@ class Service:
                     f"Règle « pharmacie sans ce lot » : la boîte {serial} a été présentée à "
                     f"{self._names()[address][1]}, qui n'a jamais reçu le lot {box['lot']}.")
             alerts.after_scan(self.db, serial, at, None)
-            return self._answer(status, lot, lot_received=received, activated=activated)
+            return answer
 
     @locked
     def all_alerts(self):

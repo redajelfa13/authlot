@@ -52,3 +52,16 @@ def test_python_seal_draws_the_same_shape_as_the_browser():
         their_points = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", browser)]
         assert len(mine_points) == len(their_points)
         assert max(abs(a - b) for a, b in zip(mine_points, their_points)) <= 0.051
+
+
+def test_looking_again_at_a_checked_box_shows_news_and_records_nothing(api):
+    """The pharmacist's screen refreshes itself: that must not count as scans."""
+    box = api.get("/api/demo/boxes").json()[0]
+    url = f"/api/pharmacy/box/pharmacie/{box['serial']}"
+    for _ in range(8):  # more than the "too many checks" threshold
+        assert api.get(url).json()["activated"] is False
+    assert api.get("/api/alerts").json() == []
+    api.post(f"/api/box/{box['serial']}/verify", json={"code": box["code"]})
+    after = api.get(url).json()
+    assert after["activated"] is True and after["lot_received"] is True
+    assert api.get("/api/alerts").json() == []

@@ -172,6 +172,10 @@ def create_app(settings: Settings | None = None, clock=time.time) -> FastAPI:
     def pharmacy_check(body: Check):
         return service.pharmacy_check(body.org, body.serial)
 
+    @app.get("/api/pharmacy/box/{org}/{serial}")
+    def pharmacy_look(org: Org, serial: str):
+        return service.pharmacy_look(org, serial)
+
     @app.get("/api/alerts")
     def alerts():
         return service.all_alerts()

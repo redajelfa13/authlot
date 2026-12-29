@@ -39,7 +39,7 @@ export function Events({ events }: { events: ChainEvent[] }) {
 }
 
 export function Explorer() {
-  const lots = useData(() => get<Lot[]>('/api/lots'), [], 0)
+  const lots = useData(() => get<Lot[]>('/api/lots'), [])
   const [lot, setLot] = useState('L-042')
   const events = useData(() => get<ChainEvent[]>(`/api/lots/${lot}/events`), [lot])
   return (
