@@ -3,18 +3,21 @@
 Written 29 December 2026. Defence 6 January 2027, feature freeze 2 January in the evening.
 The product brief is `AuthLot_prompt_Claude_Code.md`. This file records how we build it.
 
+**Change of 29 December:** the demo runs on one PC with the Wi-Fi off. No phone, no hotspot,
+no second laptop.
+
 ## 1. Architecture
 
 ```
-phone (hotspot) ──HTTP──┐
-                        ▼
-laptop browser ──> FastAPI (serves the built React app and the API, one port)
+browser on the PC ──> FastAPI (serves the built React app and the API, one port)
                         ├── SQLite: product sheets, scan log, demo accounts, Merkle proofs
                         └── web3.py ──> AuthLot contract
                                           └── Besu QBFT, 4 validators (Docker Compose)
 ```
 
-One server and one port means no CORS, no second process and no internet need.
+One server and one port, bound to `localhost`, means no CORS, no second process and no
+internet need. The customer page is shown in a phone-sized frame next to a staff view.
+The QR codes hold a `localhost` URL, so scanning means clicking the label or typing its code.
 
 | Part | Choice | Version checked on 29 Dec |
 |---|---|---|
@@ -45,8 +48,8 @@ Code lives in `~/Documents/PROJECTS/authlot`:
 3. **Reset redeploys.** Chain history cannot be erased, so reset deploys a new contract and
    replays the story. The lot keeps the same codes, so printed boxes still work.
    Transaction hashes change after each reset. Target: under 30 seconds.
-4. **The LAN sees the customer pages only.** Manufacturer, recall, reset and tamper actions
-   answer to `localhost` only. Otherwise anyone on the hotspot could recall the lot.
+4. **Nothing listens outside the PC.** The app and the nodes' RPC ports bind to
+   `127.0.0.1`.
 5. **No confirmation without a block.** If the network is halted, the app never says
    "Authentique". It says the check cannot be recorded and to retry.
 6. **Recalled and expired boxes are not activated.**
@@ -65,9 +68,9 @@ box reads "Déjà utilisé". The alert shows that two boxes exist, not which one
 |---|---|---|
 | 30 Dec | Network, contract, contract tests | tests pass; blocks continue with 1 node down, stop with 2, resume |
 | 31 Dec | API, labels, verification, alerts, tamper check, reset | every result in brief section 2 has a passing API test |
-| 1 Jan | Design directions, then interface | real phone on the hotspot reads a printed label |
+| 1 Jan | Design directions, then interface | genuine and copied box scanned in the phone frame |
 | 2 Jan | Network, economy and limits pages, end-to-end tests | full story passes on desktop and mobile sizes; freeze |
-| 3 Jan | Screenshots, facts, diagrams, demo script, jury questions, video, second laptop | files in `docs/` exist and `check.sh` passes |
+| 3 Jan | Screenshots, facts, diagrams, demo script, jury questions, video | files in `docs/` exist and `check.sh` passes |
 | 4-5 Jan | Rehearsal and fixes only | two full runs of the demo |
 
 Each milestone ends with tests, a browser check, a commit and a 5-line report.
@@ -77,16 +80,14 @@ If we are late, we cut in the order given in brief section 11.
 
 | Risk | Effect | Answer |
 |---|---|---|
-| Hotspot gives the laptop a new IP (common on Android) | printed QR codes point nowhere | print after joining; `check.sh` compares the IP; reprint on the morning |
 | Besu recovers slowly after 2 nodes were stopped | demo stalls | keep the halt short; restart all 4 validators (the Besu docs' advice); measure on 30 Dec |
-| `ufw` is active on this laptop | phone cannot open the page | Reda runs one `sudo ufw allow` command on 1 Jan |
 | 11 GB free disk (96% used) | images or test browsers fail to download | download on 30 Dec; free space if it runs short |
 | 7 GB RAM free, 4 Java nodes | slow demo | cap each node's heap; record memory used |
 | Solidity compiler targets a newer fork than Besu runs | deployment fails | pin the EVM version and the genesis milestone together |
-| Second laptop differs from this one | no backup | test it on 3 Jan, not later |
+| Only one machine | no backup if the PC fails | the recorded video; keep a copy of it off the PC |
 | 5 days for the whole scope | unfinished at the freeze | cut early, keep the never-cut list |
 
 ## 5. What only the team can do
 
-Scratch-label printing and covering, the real-phone test, the darija review, the business
-hypotheses, and copying the project to the second laptop.
+The darija review, the business hypotheses, and keeping a copy of the backup video off
+this PC.
