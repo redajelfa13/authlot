@@ -1,0 +1,29 @@
+node_modules/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.env
+.env.*
+# demo private keys, node keys and secret box codes
+secrets/
+*.key
+*.pem
+# node data and generated network files
+chain/network/
+# local databases
+*.sqlite
+*.sqlite3
+*.db
+# build output
+dist/
+build/
+out/
+cache/
+contracts/lib/
+# labels carry secret codes
+labels/
+*.log
+*.mp4
+*.webm
+*.mkv
