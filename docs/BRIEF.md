@@ -31,6 +31,7 @@ You build the working product. The team writes the report and the slides from it
 - The 4 nodes run on one PC for the demo. In production, each organisation hosts its own.
 - No real company or authority takes part. The regulator node is simulated.
 - We have not interviewed pharmacists. Adoption is a hypothesis that the pilot must test.
+- In the demo, one server holds the keys of all the organisations. In production, each organisation keeps its own.
 
 ## 2. Protection of the box: QR + scratch code
 
@@ -60,10 +61,10 @@ Extra detection: alerts on impossible scans (same serial in two distant cities i
 - With 4 validators, QBFT tolerates 1 failure: with one node stopped, the network continues; with two stopped, it must stop producing blocks. Test both and show both in the app.
 - Everything must run **offline** once images and packages are downloaded. Keep memory low and measure it.
 - **Solidity** contract with tests. Suggested shape, improve it if you can justify it:
-  - roles per organisation (manufacturer, distributor, pharmacy, regulator);
+  - roles per organisation (manufacturer, distributor, pharmacy, regulator). Several organisations per trade role: a new one joins after 3 of the 4 founding members approve it, one vote each, with no single admin;
   - `registerLot`: lot number, product reference, quantity, expiry date, **Merkle root** of the boxes, hash of the lot's documents;
   - custody in two steps: sender ships, receiver accepts, with quantities that can never exceed what the sender holds;
-  - `activateBox`: verifies the Merkle proof and marks the box as used, exactly once;
+  - `activateBox`: verifies the Merkle proof and marks the box as used, exactly once. It fails if no pharmacy has accepted the lot, and activations can never exceed the quantity pharmacies accepted;
   - `recallLot` with a reason, by the manufacturer or the regulator;
   - an event for every action.
 - Do not write each box separately on-chain. A Merkle leaf binds lot, serial and the hash of the secret. Use a standard, tested Merkle library.
@@ -93,7 +94,7 @@ Accounts are demo accounts with a simple role switcher. Say so on screen.
 The screen shows the customer page in a phone-sized frame beside the pharmacist or manufacturer view. Two boxes are ready to scan: one genuine, one copy carrying the same codes. The first is authentic, the second is caught. Labels keep their QR codes; scanning is done by clicking a label or typing its code.
 
 **B. The cheating attempt.**
-A "Mode démonstration" page has a button that alters a lot's expiry date directly in the SQLite database, as a dishonest administrator would. The app compares with the blockchain and shows the exact field that was changed. Then stop one node: the service continues.
+A "Mode démonstration" page has a button that alters a lot's expiry date directly in the SQLite database, as a dishonest administrator would. The app compares with the blockchain and shows the exact field that was changed. Then stop ONE node: the service continues. The two-node halt is shown as recorded proof, not live.
 
 Each of these must be repeatable with one "Réinitialiser la démo" button in under 30 seconds.
 
@@ -107,7 +108,7 @@ One lot of sunscreen, **L-042**, 500 boxes:
 5. A copy of box 0017 appears in Agadir: already used, alert raised.
 6. The manufacturer recalls the lot; every later scan says so.
 7. Someone alters the database: detected.
-8. A node goes down: service continues.
+8. One node goes down: service continues.
 
 Use invented brands, companies and people only. Search each invented name first, and change it if it belongs to a real company. Mark demo data as demo data. Add enough other lots so the screens don't look empty.
 

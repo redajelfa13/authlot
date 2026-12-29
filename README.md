@@ -12,6 +12,13 @@ All companies, brands and people in the demo are invented. The regulator is simu
 
 Milestone 1 is done: the 4-node network and the contract. There is no API or interface yet.
 
+## Limits
+
+- In the demo, one server holds the keys of all the organisations. In production, each
+  organisation keeps its own.
+- The blockchain proves what was recorded. It does not prove what is inside a box.
+- The 4 nodes run on one PC. No real company or authority takes part.
+
 ## Run it
 
 You need Linux, Docker with Compose, `git` and `curl`. The first command needs internet once.
@@ -21,7 +28,7 @@ You need Linux, Docker with Compose, `git` and `curl`. The first command needs i
 ./chain/init.sh                             # validator keys and genesis, kept on your PC
 docker compose -f chain/docker-compose.yml up -d
 ./chain/prove.sh                            # stops and restarts nodes, about 5 minutes
-./scripts/test-contracts.sh                 # 22 contract tests, no network
+./scripts/test-contracts.sh                 # 32 contract tests, no network
 ./scripts/smoke-deploy.sh                   # deploys the contract on the running chain
 docker compose -f chain/docker-compose.yml stop
 ```

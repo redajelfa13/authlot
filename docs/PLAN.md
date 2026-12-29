@@ -58,6 +58,14 @@ Code lives in `~/Documents/PROJECTS/authlot`:
 8. **City of a scan.** The customer picks it from a list, and may skip it. It is stored
    off-chain. The transaction time comes from the block.
 
+9. **Membership.** A new manufacturer, distributor or pharmacy joins after 3 of the 4
+   founders approve it. Founders vote once each, and nobody holds an admin role.
+10. **Activations follow pharmacy stock.** A box can be activated only while the number of
+    activations is below the quantity pharmacies accepted. Pharmacies cannot ship.
+11. **One node only in the live demo.** The two-node halt stays as recorded proof.
+12. **One server holds all the keys.** This is a demo shortcut, listed in "Limites". In
+    production each organisation keeps its own key.
+
 One limit to add to the "Limites" page and the jury questions: if a counterfeiter
 copies a secret and that copy is checked first, the copy reads "Authentique" and the genuine
 box reads "Déjà utilisé". The alert shows that two boxes exist, not which one is real.
