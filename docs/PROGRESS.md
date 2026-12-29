@@ -40,9 +40,9 @@ Recovery grows with the halt, as the docs describe. Restarting all 4 resets the 
 | 2 nodes stopped (not in the live demo) | 45.5 s |
 
 ## Not finished
-- No interface: customer page in the phone frame, staff screens, network, explorer, economy, limits.
+- No network screen and no economy page (milestone 4).
 - No endpoint yet for node status or for stopping one node from the app.
-- No `check.sh`. No threat model, screenshots, diagrams, demo script or video.
+- No `check.sh`. No threat model, diagrams, demo script or video.
 - A fresh clone was not retested after `setup.sh` gained the Python install.
 
 ## Milestone 3, design step (29 Dec)
@@ -50,8 +50,18 @@ Recovery grows with the halt, as the docs describe. Restarting all 4 resets the 
 - Two directions of the customer result page, screenshots in `docs/design/`.
 - Mockups only. They are rebuilt with `.venv/bin/python design/shoot.py`.
 
+## Milestone 3 (29 Dec)
+- Customer page (French and darija), staff screens, demo view, altered-seal screen, home, limits.
+- The app uses all 4 nodes and fails over. web3's retry is off because it resends transactions.
+- One box verified after stopping each node in turn: see the report for the times.
+- Not explained: one Firefox scan showed "Vérification impossible" just after a node stopped and
+  never reached the server. Block times were normal. Chromium reports `ERR_NETWORK_CHANGED`
+  when Docker adds or removes a container's network interface, which may be the cause.
+  For the live demo, wait a few seconds after stopping a node.
+
 ## Next
-- Reda chooses direction A or B. No screen is built before that.
+- Milestone 4: network screen with node stop and start buttons, economy page. Wait for Reda.
+- The darija text is à relire (`docs/DARIJA.md`).
 
 ## Notes
 - The app's "bring nodes back" and reset must restart all 4 validators.

@@ -10,8 +10,11 @@ All companies, brands and people in the demo are invented. The regulator is simu
 
 ## Status
 
-Milestones 1 and 2 are done: the 4-node network, the contract and the API. There is no
-interface yet, so the QR codes point to a page that does not exist until milestone 3.
+Milestones 1 to 3 are done: the 4-node network, the contract, the API and the interface.
+The network screen and the economy page come in milestone 4.
+
+After `./start.sh`, open <http://127.0.0.1:8000/demo>. The staff screens are on the left, two
+boxes to scan are in the middle and the customer's phone is on the right.
 
 ## Limits
 
@@ -40,13 +43,19 @@ to `labels/`. Git ignores both folders.
 
 ```bash
 ./scripts/test-contracts.sh                       # 32 contract tests, no network
-.venv/bin/pytest                                  # 25 API tests on a throwaway local chain
+.venv/bin/pytest                                  # 34 API tests on a throwaway local chain
 AUTHLOT_TEST_RPC=http://127.0.0.1:8545 .venv/bin/pytest   # the same on the 4 Besu nodes
 ./chain/prove.sh                                  # stops and restarts nodes
+./e2e/run.sh                                      # the demo story in a browser, about 6 minutes
+(cd frontend && npm test)                         # 5 tests of the seal drawing
 ```
 
 The 4 nodes are Fabricant (port 8545), Distributeur (8546), Pharmacies (8547) and
 Régulateur, which is simulated (8548). All ports listen on `127.0.0.1` only.
+
+The app talks to one node and moves to the next if it stops answering. It never sends a
+transaction twice. `./e2e/run.sh` also works with the Wi-Fi off. In Firefox:
+`.venv/bin/playwright install firefox`, then `BROWSER=firefox ./e2e/run.sh`.
 
 If 2 nodes were stopped, restart all 4 (`docker compose -f chain/docker-compose.yml restart`).
 Starting only the 2 stopped nodes left the chain halted for over 120 seconds in our test.
@@ -55,5 +64,7 @@ The contract tests read proofs from `contracts/test/fixture.json`. To rebuild th
 run `.venv/bin/python contracts/test/make_fixture.py`.
 
 - [Brief](docs/BRIEF.md)
+- [Screenshots](docs/screens/)
+- [Darija text, à relire](docs/DARIJA.md)
 - [Build plan](docs/PLAN.md)
 - [Progress](docs/PROGRESS.md)
