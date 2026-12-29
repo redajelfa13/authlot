@@ -8,14 +8,14 @@
 .customer .block.with-seal { min-height: 330px; padding-bottom: 80px; }
 .customer .block.with-seal.code_connu { min-height: 0; }
 .customer header { position: relative; display: flex; justify-content: space-between; align-items: center; }
-.customer .brand { font: 800 17px 'Archivo Variable'; font-stretch: 112%; }
+.customer .brand { font-family: 'Archivo Variable'; font-weight: 800; font-size: 17px; font-stretch: 112%; }
 .customer .lang { font: 500 15px 'Noto Naskh Arabic', 'Archivo Variable'; border: 1px solid currentColor; border-radius: 4px; padding: 0 10px 2px; }
 /* the void pattern stays behind the header and icon only, never behind text to read */
 .customer .void { position: absolute; top: 0; left: -40px; right: -40px; height: 128px; overflow: hidden; font: 800 11px/19px 'Archivo Variable';
   letter-spacing: .06em; word-break: break-all; opacity: .17; mask-image: linear-gradient(#000 55%, transparent); }
 .customer .stripes { position: absolute; inset: auto 0 0 0; height: 26px; background: repeating-linear-gradient(-45deg, #fff 0 12px, transparent 12px 24px); }
 .customer .icon { position: relative; margin-top: 20px; }
-.customer h1 { position: relative; font: 850 68px/.94 'Archivo Variable'; font-stretch: 66%; margin-top: 10px; }
+.customer h1 { position: relative; font-family: 'Archivo Variable'; font-weight: 850; font-size: 68px; line-height: .94; font-stretch: 66%; margin-top: 10px; }
 .customer h1.long { font-size: 50px; line-height: 1; }
 .customer[dir='rtl'] h1 { font: 700 46px/1.25 'Noto Naskh Arabic'; }
 .customer .msg { position: relative; font-size: 1.06em; line-height: 1.35; margin-top: 10px; max-width: 32ch; }
@@ -25,16 +25,16 @@
 .customer .foil svg.seal { width: 100%; height: 100%; }
 
 /* the one animation: the seal closes when a box is confirmed */
-.customer .ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.customer .ring circle { fill: none; stroke: var(--color-ok); stroke-width: 4; stroke-dasharray: 302; stroke-dashoffset: 0; }
+.customer .seal-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.customer .seal-ring circle { fill: none; stroke: var(--color-ok); stroke-width: 4; stroke-dasharray: 302; stroke-dashoffset: 0; }
 .customer .foil.closing { animation: seal-settle .9s cubic-bezier(.2, .8, .3, 1) both; }
-.customer .foil.closing .ring circle { animation: seal-close .9s cubic-bezier(.45, 0, .2, 1) both; }
+.customer .foil.closing .seal-ring circle { animation: seal-close .9s cubic-bezier(.45, 0, .2, 1) both; }
 @keyframes seal-close { from { stroke-dashoffset: 302; } }
 @keyframes seal-settle { from { transform: scale(1.14) rotate(-14deg); } }
-@media (prefers-reduced-motion: reduce) { .customer .foil.closing, .customer .foil.closing .ring circle { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .customer .foil.closing, .customer .foil.closing .seal-ring circle { animation: none; } }
 
 .customer .label { padding: 20px 20px 32px; }
-.customer .product { font: 700 23px/1.15 'Archivo Variable'; font-stretch: 85%; max-width: calc(100% - 172px); min-height: 92px; }
+.customer .product { font-family: 'Archivo Variable'; font-weight: 700; font-size: 23px; line-height: 1.15; font-stretch: 85%; max-width: calc(100% - 172px); min-height: 92px; }
 .customer .why { border: 2px solid var(--c); color: var(--c); font-weight: 700; padding: 10px 12px; margin-bottom: 8px; }
 .customer .why .verdict { color: var(--color-ink); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--c); }
 .customer dl { margin-top: 8px; }

@@ -64,7 +64,7 @@ export function Demo() {
           : <Staff key={run} tab={tab} onTab={setTab} onSeal={setSealOf} />}
       </div>
 
-      <aside className="flex w-[318px] shrink-0 flex-col gap-3 overflow-auto border-l border-silver bg-paper p-3" aria-label="Boîtes à scanner">
+      <aside className="boxes-column flex w-[318px] shrink-0 flex-col gap-3 overflow-auto border-l border-silver bg-paper p-3" aria-label="Boîtes à scanner">
         {genuine && [['Boîte authentique', genuine, 'g'], ['Boîte copiée', copy, 'c']].map(([title, box, id]) => {
           const b = box as DemoBox
           return (

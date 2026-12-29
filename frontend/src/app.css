@@ -10,6 +10,11 @@
 .phone iframe { width: 360px; height: 740px; border: 0; }
 @media (max-height: 780px) { .phone { zoom: 0.9; } }
 @media (max-height: 700px) { .phone { zoom: 0.8; } }
+@media (max-width: 1450px) {
+  .phone { zoom: 0.82; }
+  .demo-view > .boxes-column { width: 290px; padding: 8px; }
+  .demo-view > .boxes-column article { zoom: 0.92; }
+}
 @media (max-width: 1100px) {
   .demo-view { flex-wrap: wrap; height: auto; overflow: visible; }
   .demo-view > .phone-column { width: 100%; padding-block: 16px; }

@@ -44,7 +44,7 @@ export function Customer({ serial }: { serial?: string }) {
   const [journey, setJourney] = useState<{ events: ChainEvent[]; accounts: Account[] }>()
   const t: T = (key) => (strings as Record<string, Record<Lang, string>>)[key]?.[lang] ?? key
 
-  const show = (a: Answer) => { setAnswer(a); setView(a.status) }
+  const show = (a: Answer) => { setAnswer(a); setView(a.status); window.scrollTo(0, 0) } // the verdict is at the top
   const look = () => {
     if (!serial) return
     setView('loading')
@@ -117,13 +117,14 @@ export function Customer({ serial }: { serial?: string }) {
         <div className={`foil ${view === 'authentique' ? 'closing' : ''}`}>
           <Seal hash={lot.seal} label={`${t('seal')} ${lot.lot}`} />
           {view === 'authentique' && (
-            <svg className="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" /></svg>
+            <svg className="seal-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" /></svg>
           )}
         </div>
       )}
 
       <div className="label">
         {lot && <p className="product"><bdi>{lot.product}</bdi></p>}
+        {!lot && serial && view !== 'loading' && <p>{t('serial.label')} : <bdi>{serial}</bdi></p>}
 
         {view === 'deja_utilise' && answer?.first_activation && (
           <div className="why">
@@ -154,6 +155,7 @@ export function Customer({ serial }: { serial?: string }) {
             <button type="submit" className="primary" disabled={busy || !code.trim()}>
               {busy ? t('status.loading') : t('code.submit')}
             </button>
+            <p className="sr-only" role="status">{busy && t('status.loading')}</p>
           </form>
         )}
         {view === 'indisponible' && <button type="button" className="primary" onClick={look}>{t('code.retry')}</button>}
