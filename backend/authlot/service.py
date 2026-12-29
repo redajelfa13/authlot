@@ -80,6 +80,7 @@ class Service:
         self.lock = threading.RLock()
         self.block_times = {}
         self.answers = {}  # (serial, request id) -> answer, the last 100
+        self.resets = 0
 
     def start(self):
         self._wait_for_blocks(60)  # nodes started a moment ago don't answer yet
@@ -164,7 +165,10 @@ class Service:
 
     def reset(self, story=False) -> float:
         """`story` leaves L-042 out, so that the manufacturer can register it on screen."""
+        asked = self.resets
         with self.lock:
+            if self.resets != asked:  # one finished while this request waited: a browser asked twice
+                return 0.0
             started = time.time()
             self._revive_network()
             if not self._wait_for_blocks(90):
@@ -222,6 +226,7 @@ class Service:
             chain.send_many(accepts(second[len(sent):len(sent) + len(onward)], [s[2] for s in onward]))
             self.db.executemany("INSERT INTO meta VALUES (?, ?)",
                                 [("contract", chain.contract.address), ("block", str(chain.deploy_block))])
+            self.resets += 1
             return round(time.time() - started, 1)
 
     # lots and custody
